@@ -1,0 +1,1196 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "de-alg1",
+  "cases": [
+    {
+      "id": "DE-ALG1-01-STD-4000-SK1-60PCT-12M",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "de-sgb3-pap-2026",
+      "sourceRefs": [
+        "SGB-III-151-153-154",
+        "BMF-PAP-2026-Anlage-2"
+      ],
+      "input": {
+        "monthlyGrossEur": "4000,00",
+        "taxClass": "I",
+        "hasChild": false,
+        "ageYears": "35",
+        "insuredMonths30m": "24",
+        "insuredMonths5y": "24",
+        "separationType": "termination"
+      },
+      "expected": {
+        "bbgCapped": false,
+        "dailyBemessungsentgeltCents": "13151",
+        "svPauschaleDailyCents": "2630",
+        "annualLohnsteuerEuros": "6228",
+        "annualSolzCents": "0",
+        "lstDailyCents": "1730",
+        "solzDailyCents": "0",
+        "dailyLeistungsentgeltCents": "8791",
+        "leistungssatzPct": "60",
+        "eligible": true,
+        "baseDurationMonths": "12",
+        "baseDurationDays": "360",
+        "sperrzeitReductionDays": "0",
+        "effectivePayableDays": "360",
+        "effectiveDailyAlg1Cents": "5275",
+        "effectiveMonthlyAlg1Cents": "158250",
+        "effectiveTotalAlg1Cents": "1899000",
+        "sperrzeitLossCentsCounterfactual": "474750",
+        "grossReplacementBps": "3956"
+      },
+      "derivation": [
+        "Default scenario: €4,000/mo gross, StKl I, no child (60%), age 35, 24m/30m & 24m/5y -> 12 months (360 days).",
+        "Daily Bemessungsentgelt: €131.51, 20% SV: €26.30, LSt/yr (BMF PAP 2026 €36 bracket): €6228 (€17.30/d), SolZ/d: €0.00 -> Leistungsentgelt: €87.91/d.",
+        "ALG I (60%): €52.75/day × 30 = €1582.50/mo; payable 360 days = €18990.00 total."
+      ]
+    },
+    {
+      "id": "DE-ALG1-02-STD-4000-SK1-67PCT-CHILD",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "de-sgb3-pap-2026",
+      "sourceRefs": [
+        "SGB-III-149-67pct-Child",
+        "BMF-PAP-2026-Anlage-2"
+      ],
+      "input": {
+        "monthlyGrossEur": "4000,00",
+        "taxClass": "I",
+        "hasChild": true,
+        "ageYears": "35",
+        "insuredMonths30m": "24",
+        "insuredMonths5y": "24",
+        "separationType": "termination"
+      },
+      "expected": {
+        "bbgCapped": false,
+        "dailyBemessungsentgeltCents": "13151",
+        "svPauschaleDailyCents": "2630",
+        "annualLohnsteuerEuros": "6228",
+        "annualSolzCents": "0",
+        "lstDailyCents": "1730",
+        "solzDailyCents": "0",
+        "dailyLeistungsentgeltCents": "8791",
+        "leistungssatzPct": "67",
+        "eligible": true,
+        "baseDurationMonths": "12",
+        "baseDurationDays": "360",
+        "sperrzeitReductionDays": "0",
+        "effectivePayableDays": "360",
+        "effectiveDailyAlg1Cents": "5890",
+        "effectiveMonthlyAlg1Cents": "176700",
+        "effectiveTotalAlg1Cents": "2120400",
+        "sperrzeitLossCentsCounterfactual": "530100",
+        "grossReplacementBps": "4418"
+      },
+      "derivation": [
+        "Child rate comparison: €4,000/mo gross, StKl I, with child (67% vs 60%).",
+        "Daily Bemessungsentgelt: €131.51, 20% SV: €26.30, LSt/yr (BMF PAP 2026 €36 bracket): €6228 (€17.30/d), SolZ/d: €0.00 -> Leistungsentgelt: €87.91/d.",
+        "ALG I (67%): €58.90/day × 30 = €1767.00/mo; payable 360 days = €21204.00 total."
+      ]
+    },
+    {
+      "id": "DE-ALG1-03-SK2-SINGLE-PARENT-EFA",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "de-sgb3-pap-2026",
+      "sourceRefs": [
+        "EStG-24b-EFA-4260",
+        "BMF-PAP-2026-StKl-II"
+      ],
+      "input": {
+        "monthlyGrossEur": "4000,00",
+        "taxClass": "II",
+        "hasChild": true,
+        "ageYears": "38",
+        "insuredMonths30m": "24",
+        "insuredMonths5y": "24",
+        "separationType": "termination"
+      },
+      "expected": {
+        "bbgCapped": false,
+        "dailyBemessungsentgeltCents": "13151",
+        "svPauschaleDailyCents": "2630",
+        "annualLohnsteuerEuros": "4958",
+        "annualSolzCents": "0",
+        "lstDailyCents": "1377",
+        "solzDailyCents": "0",
+        "dailyLeistungsentgeltCents": "9144",
+        "leistungssatzPct": "67",
+        "eligible": true,
+        "baseDurationMonths": "12",
+        "baseDurationDays": "360",
+        "sperrzeitReductionDays": "0",
+        "effectivePayableDays": "360",
+        "effectiveDailyAlg1Cents": "6126",
+        "effectiveMonthlyAlg1Cents": "183780",
+        "effectiveTotalAlg1Cents": "2205360",
+        "sperrzeitLossCentsCounterfactual": "551340",
+        "grossReplacementBps": "4595"
+      },
+      "derivation": [
+        "Single parent Steuerklasse II (€4,260 Entlastungsbetrag) + 67% child rate.",
+        "Daily Bemessungsentgelt: €131.51, 20% SV: €26.30, LSt/yr (BMF PAP 2026 €36 bracket): €4958 (€13.77/d), SolZ/d: €0.00 -> Leistungsentgelt: €91.44/d.",
+        "ALG I (67%): €61.26/day × 30 = €1837.80/mo; payable 360 days = €22053.60 total."
+      ]
+    },
+    {
+      "id": "DE-ALG1-04-SK3-SPLITTING-67PCT",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "de-sgb3-pap-2026",
+      "sourceRefs": [
+        "EStG-32a-Abs5-Splitting",
+        "BMF-PAP-2026-StKl-III"
+      ],
+      "input": {
+        "monthlyGrossEur": "5000,00",
+        "taxClass": "III",
+        "hasChild": true,
+        "ageYears": "42",
+        "insuredMonths30m": "30",
+        "insuredMonths5y": "36",
+        "separationType": "termination"
+      },
+      "expected": {
+        "bbgCapped": false,
+        "dailyBemessungsentgeltCents": "16438",
+        "svPauschaleDailyCents": "3288",
+        "annualLohnsteuerEuros": "4746",
+        "annualSolzCents": "0",
+        "lstDailyCents": "1318",
+        "solzDailyCents": "0",
+        "dailyLeistungsentgeltCents": "11832",
+        "leistungssatzPct": "67",
+        "eligible": true,
+        "baseDurationMonths": "12",
+        "baseDurationDays": "360",
+        "sperrzeitReductionDays": "0",
+        "effectivePayableDays": "360",
+        "effectiveDailyAlg1Cents": "7927",
+        "effectiveMonthlyAlg1Cents": "237810",
+        "effectiveTotalAlg1Cents": "2853720",
+        "sperrzeitLossCentsCounterfactual": "713430",
+        "grossReplacementBps": "4756"
+      },
+      "derivation": [
+        "Married Splitting Steuerklasse III, €5,000/mo, with child (67%), age 42 (<50 -> capped at 12 months despite 36m/5y).",
+        "Daily Bemessungsentgelt: €164.38, 20% SV: €32.88, LSt/yr (BMF PAP 2026 €36 bracket): €4746 (€13.18/d), SolZ/d: €0.00 -> Leistungsentgelt: €118.32/d.",
+        "ALG I (67%): €79.27/day × 30 = €2378.10/mo; payable 360 days = €28537.20 total."
+      ]
+    },
+    {
+      "id": "DE-ALG1-05-SK4-MATCHES-SK1",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "de-sgb3-pap-2026",
+      "sourceRefs": [
+        "BMF-PAP-2026-StKl-IV"
+      ],
+      "input": {
+        "monthlyGrossEur": "4000,00",
+        "taxClass": "IV",
+        "hasChild": false,
+        "ageYears": "35",
+        "insuredMonths30m": "24",
+        "insuredMonths5y": "24",
+        "separationType": "termination"
+      },
+      "expected": {
+        "bbgCapped": false,
+        "dailyBemessungsentgeltCents": "13151",
+        "svPauschaleDailyCents": "2630",
+        "annualLohnsteuerEuros": "6228",
+        "annualSolzCents": "0",
+        "lstDailyCents": "1730",
+        "solzDailyCents": "0",
+        "dailyLeistungsentgeltCents": "8791",
+        "leistungssatzPct": "60",
+        "eligible": true,
+        "baseDurationMonths": "12",
+        "baseDurationDays": "360",
+        "sperrzeitReductionDays": "0",
+        "effectivePayableDays": "360",
+        "effectiveDailyAlg1Cents": "5275",
+        "effectiveMonthlyAlg1Cents": "158250",
+        "effectiveTotalAlg1Cents": "1899000",
+        "sperrzeitLossCentsCounterfactual": "474750",
+        "grossReplacementBps": "3956"
+      },
+      "derivation": [
+        "Steuerklasse IV produces identical Lohnsteuer & ALG I to Steuerklasse I.",
+        "Daily Bemessungsentgelt: €131.51, 20% SV: €26.30, LSt/yr (BMF PAP 2026 €36 bracket): €6228 (€17.30/d), SolZ/d: €0.00 -> Leistungsentgelt: €87.91/d.",
+        "ALG I (60%): €52.75/day × 30 = €1582.50/mo; payable 360 days = €18990.00 total."
+      ]
+    },
+    {
+      "id": "DE-ALG1-06-SK5-MST56-LOW-WAGE",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "de-sgb3-pap-2026",
+      "sourceRefs": [
+        "BMF-PAP-2026-MST5-6-W1-W2",
+        "EStG-39b-StKl-V"
+      ],
+      "input": {
+        "monthlyGrossEur": "3000,00",
+        "taxClass": "V",
+        "hasChild": false,
+        "ageYears": "40",
+        "insuredMonths30m": "24",
+        "insuredMonths5y": "24",
+        "separationType": "termination"
+      },
+      "expected": {
+        "bbgCapped": false,
+        "dailyBemessungsentgeltCents": "9863",
+        "svPauschaleDailyCents": "1973",
+        "annualLohnsteuerEuros": "7450",
+        "annualSolzCents": "0",
+        "lstDailyCents": "2069",
+        "solzDailyCents": "0",
+        "dailyLeistungsentgeltCents": "5821",
+        "leistungssatzPct": "60",
+        "eligible": true,
+        "baseDurationMonths": "12",
+        "baseDurationDays": "360",
+        "sperrzeitReductionDays": "0",
+        "effectivePayableDays": "360",
+        "effectiveDailyAlg1Cents": "3493",
+        "effectiveMonthlyAlg1Cents": "104790",
+        "effectiveTotalAlg1Cents": "1257480",
+        "sperrzeitLossCentsCounterfactual": "314370",
+        "grossReplacementBps": "3493"
+      },
+      "derivation": [
+        "Steuerklasse V using BMF PAP 2026 MST5-6 formula (W1=14,071, W2=34,939).",
+        "Daily Bemessungsentgelt: €98.63, 20% SV: €19.73, LSt/yr (BMF PAP 2026 €36 bracket): €7450 (€20.69/d), SolZ/d: €0.00 -> Leistungsentgelt: €58.21/d.",
+        "ALG I (60%): €34.93/day × 30 = €1047.90/mo; payable 360 days = €12574.80 total."
+      ]
+    },
+    {
+      "id": "DE-ALG1-07-SK6-NO-ALLOWANCES",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "de-sgb3-pap-2026",
+      "sourceRefs": [
+        "BMF-PAP-2026-StKl-VI-Zero-ZTABFB"
+      ],
+      "input": {
+        "monthlyGrossEur": "3000,00",
+        "taxClass": "VI",
+        "hasChild": false,
+        "ageYears": "40",
+        "insuredMonths30m": "24",
+        "insuredMonths5y": "24",
+        "separationType": "termination"
+      },
+      "expected": {
+        "bbgCapped": false,
+        "dailyBemessungsentgeltCents": "9863",
+        "svPauschaleDailyCents": "1973",
+        "annualLohnsteuerEuros": "7918",
+        "annualSolzCents": "0",
+        "lstDailyCents": "2199",
+        "solzDailyCents": "0",
+        "dailyLeistungsentgeltCents": "5691",
+        "leistungssatzPct": "60",
+        "eligible": true,
+        "baseDurationMonths": "12",
+        "baseDurationDays": "360",
+        "sperrzeitReductionDays": "0",
+        "effectivePayableDays": "360",
+        "effectiveDailyAlg1Cents": "3415",
+        "effectiveMonthlyAlg1Cents": "102450",
+        "effectiveTotalAlg1Cents": "1229400",
+        "sperrzeitLossCentsCounterfactual": "307350",
+        "grossReplacementBps": "3415"
+      },
+      "derivation": [
+        "Steuerklasse VI with zero ANP/SAP/ALV allowance under BMF PAP 2026.",
+        "Daily Bemessungsentgelt: €98.63, 20% SV: €19.73, LSt/yr (BMF PAP 2026 €36 bracket): €7918 (€21.99/d), SolZ/d: €0.00 -> Leistungsentgelt: €56.91/d.",
+        "ALG I (60%): €34.15/day × 30 = €1024.50/mo; payable 360 days = €12294.00 total."
+      ]
+    },
+    {
+      "id": "DE-ALG1-08-BBG-CAP-EXACT-8450",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "de-sgb3-pap-2026",
+      "sourceRefs": [
+        "SV-Rechengroessen-VO-2026-BBG-8450",
+        "SGB-III-151-BBG"
+      ],
+      "input": {
+        "monthlyGrossEur": "8450,00",
+        "taxClass": "I",
+        "hasChild": false,
+        "ageYears": "58",
+        "insuredMonths30m": "30",
+        "insuredMonths5y": "48",
+        "separationType": "termination"
+      },
+      "expected": {
+        "bbgCapped": false,
+        "dailyBemessungsentgeltCents": "27781",
+        "svPauschaleDailyCents": "5556",
+        "annualLohnsteuerEuros": "23440",
+        "annualSolzCents": "36771",
+        "lstDailyCents": "6511",
+        "solzDailyCents": "102",
+        "dailyLeistungsentgeltCents": "15612",
+        "leistungssatzPct": "60",
+        "eligible": true,
+        "baseDurationMonths": "24",
+        "baseDurationDays": "720",
+        "sperrzeitReductionDays": "0",
+        "effectivePayableDays": "720",
+        "effectiveDailyAlg1Cents": "9367",
+        "effectiveMonthlyAlg1Cents": "281010",
+        "effectiveTotalAlg1Cents": "6744240",
+        "sperrzeitLossCentsCounterfactual": "1686060",
+        "grossReplacementBps": "3326"
+      },
+      "derivation": [
+        "Exact 2026 nationwide BBG (€8,450/mo = €101,400/yr): bbgCapped=false, max 24 months (age 58, 48m/5y).",
+        "Daily Bemessungsentgelt: €277.81, 20% SV: €55.56, LSt/yr (BMF PAP 2026 €36 bracket): €23440 (€65.11/d), SolZ/d: €1.02 -> Leistungsentgelt: €156.12/d.",
+        "ALG I (60%): €93.67/day × 30 = €2810.10/mo; payable 720 days = €67442.40 total."
+      ]
+    },
+    {
+      "id": "DE-ALG1-09-BBG-ABOVE-CAP-12000-SOLZ",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "de-sgb3-pap-2026",
+      "sourceRefs": [
+        "SV-Rechengroessen-VO-2026-BBG-8450",
+        "SolZG-2026-Freigrenze-20350"
+      ],
+      "input": {
+        "monthlyGrossEur": "12000,00",
+        "taxClass": "I",
+        "hasChild": false,
+        "ageYears": "45",
+        "insuredMonths30m": "24",
+        "insuredMonths5y": "24",
+        "separationType": "termination"
+      },
+      "expected": {
+        "bbgCapped": true,
+        "dailyBemessungsentgeltCents": "27781",
+        "svPauschaleDailyCents": "5556",
+        "annualLohnsteuerEuros": "23440",
+        "annualSolzCents": "36771",
+        "lstDailyCents": "6511",
+        "solzDailyCents": "102",
+        "dailyLeistungsentgeltCents": "15612",
+        "leistungssatzPct": "60",
+        "eligible": true,
+        "baseDurationMonths": "12",
+        "baseDurationDays": "360",
+        "sperrzeitReductionDays": "0",
+        "effectivePayableDays": "360",
+        "effectiveDailyAlg1Cents": "9367",
+        "effectiveMonthlyAlg1Cents": "281010",
+        "effectiveTotalAlg1Cents": "3372120",
+        "sperrzeitLossCentsCounterfactual": "843030",
+        "grossReplacementBps": "2342"
+      },
+      "derivation": [
+        "Above 2026 BBG (€12,000/mo -> capped at €8,450/mo, bbgCapped=true) + SolZ above €20,350 threshold.",
+        "Daily Bemessungsentgelt: €277.81, 20% SV: €55.56, LSt/yr (BMF PAP 2026 €36 bracket): €23440 (€65.11/d), SolZ/d: €1.02 -> Leistungsentgelt: €156.12/d.",
+        "ALG I (60%): €93.67/day × 30 = €2810.10/mo; payable 360 days = €33721.20 total."
+      ]
+    },
+    {
+      "id": "DE-ALG1-10-INELIGIBLE-11M",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "de-sgb3-pap-2026",
+      "sourceRefs": [
+        "SGB-III-142-Anwartschaftszeit-12m"
+      ],
+      "input": {
+        "monthlyGrossEur": "3500,00",
+        "taxClass": "I",
+        "hasChild": false,
+        "ageYears": "30",
+        "insuredMonths30m": "11",
+        "insuredMonths5y": "11",
+        "separationType": "termination"
+      },
+      "expected": {
+        "bbgCapped": false,
+        "dailyBemessungsentgeltCents": "11507",
+        "svPauschaleDailyCents": "2301",
+        "annualLohnsteuerEuros": "4807",
+        "annualSolzCents": "0",
+        "lstDailyCents": "1335",
+        "solzDailyCents": "0",
+        "dailyLeistungsentgeltCents": "7871",
+        "leistungssatzPct": "60",
+        "eligible": false,
+        "baseDurationMonths": "0",
+        "baseDurationDays": "0",
+        "sperrzeitReductionDays": "0",
+        "effectivePayableDays": "0",
+        "effectiveDailyAlg1Cents": "0",
+        "effectiveMonthlyAlg1Cents": "0",
+        "effectiveTotalAlg1Cents": "0",
+        "sperrzeitLossCentsCounterfactual": "0",
+        "grossReplacementBps": "0"
+      },
+      "derivation": [
+        "Below 12-month qualifying period (11 months -> ineligible, 0 days, €0.00).",
+        "Daily Bemessungsentgelt: €115.07, 20% SV: €23.01, LSt/yr (BMF PAP 2026 €36 bracket): €4807 (€13.35/d), SolZ/d: €0.00 -> Leistungsentgelt: €78.71/d.",
+        "ALG I (60%): €0.00/day × 30 = €0.00/mo; payable 0 days = €0.00 total."
+      ]
+    },
+    {
+      "id": "DE-ALG1-11-ZERO-WAGE-INELIGIBLE",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "de-sgb3-pap-2026",
+      "sourceRefs": [
+        "SGB-III-151-Zero-Wage"
+      ],
+      "input": {
+        "monthlyGrossEur": "0,00",
+        "taxClass": "I",
+        "hasChild": false,
+        "ageYears": "30",
+        "insuredMonths30m": "24",
+        "insuredMonths5y": "24",
+        "separationType": "termination"
+      },
+      "expected": {
+        "bbgCapped": false,
+        "dailyBemessungsentgeltCents": "0",
+        "svPauschaleDailyCents": "0",
+        "annualLohnsteuerEuros": "0",
+        "annualSolzCents": "0",
+        "lstDailyCents": "0",
+        "solzDailyCents": "0",
+        "dailyLeistungsentgeltCents": "0",
+        "leistungssatzPct": "60",
+        "eligible": false,
+        "baseDurationMonths": "0",
+        "baseDurationDays": "0",
+        "sperrzeitReductionDays": "0",
+        "effectivePayableDays": "0",
+        "effectiveDailyAlg1Cents": "0",
+        "effectiveMonthlyAlg1Cents": "0",
+        "effectiveTotalAlg1Cents": "0",
+        "sperrzeitLossCentsCounterfactual": "0",
+        "grossReplacementBps": "0"
+      },
+      "derivation": [
+        "Zero gross wage (€0.00 -> €0.00 daily/monthly/total, zero division safe).",
+        "Daily Bemessungsentgelt: €0.00, 20% SV: €0.00, LSt/yr (BMF PAP 2026 €36 bracket): €0 (€0.00/d), SolZ/d: €0.00 -> Leistungsentgelt: €0.00/d.",
+        "ALG I (60%): €0.00/day × 30 = €0.00/mo; payable 0 days = €0.00 total."
+      ]
+    },
+    {
+      "id": "DE-ALG1-12-DUR-12M-6M-AND-SPERRZEIT-84D",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "de-sgb3-pap-2026",
+      "sourceRefs": [
+        "SGB-III-147-12m-6m",
+        "SGB-III-148-159-Sperrzeit-84d-Min"
+      ],
+      "input": {
+        "monthlyGrossEur": "2500,00",
+        "taxClass": "I",
+        "hasChild": false,
+        "ageYears": "28",
+        "insuredMonths30m": "12",
+        "insuredMonths5y": "12",
+        "separationType": "voluntary_quit"
+      },
+      "expected": {
+        "bbgCapped": false,
+        "dailyBemessungsentgeltCents": "8219",
+        "svPauschaleDailyCents": "1644",
+        "annualLohnsteuerEuros": "2209",
+        "annualSolzCents": "0",
+        "lstDailyCents": "614",
+        "solzDailyCents": "0",
+        "dailyLeistungsentgeltCents": "5961",
+        "leistungssatzPct": "60",
+        "eligible": true,
+        "baseDurationMonths": "6",
+        "baseDurationDays": "180",
+        "sperrzeitReductionDays": "84",
+        "effectivePayableDays": "96",
+        "effectiveDailyAlg1Cents": "3577",
+        "effectiveMonthlyAlg1Cents": "107310",
+        "effectiveTotalAlg1Cents": "343392",
+        "sperrzeitLossCentsCounterfactual": "300468",
+        "grossReplacementBps": "4292"
+      },
+      "derivation": [
+        "12 insured months -> 6 months (180 days). Voluntary quit Sperrzeit: max(84d, 180/4=45d) = 84 days reduction -> 96 payable days.",
+        "Daily Bemessungsentgelt: €82.19, 20% SV: €16.44, LSt/yr (BMF PAP 2026 €36 bracket): €2209 (€6.14/d), SolZ/d: €0.00 -> Leistungsentgelt: €59.61/d.",
+        "ALG I (60%): €35.77/day × 30 = €1073.10/mo; payable 96 days = €3433.92 total."
+      ]
+    },
+    {
+      "id": "DE-ALG1-13-DUR-16M-8M-BOUNDARY",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "de-sgb3-pap-2026",
+      "sourceRefs": [
+        "SGB-III-147-16m-8m"
+      ],
+      "input": {
+        "monthlyGrossEur": "3000,00",
+        "taxClass": "I",
+        "hasChild": false,
+        "ageYears": "32",
+        "insuredMonths30m": "16",
+        "insuredMonths5y": "16",
+        "separationType": "termination"
+      },
+      "expected": {
+        "bbgCapped": false,
+        "dailyBemessungsentgeltCents": "9863",
+        "svPauschaleDailyCents": "1973",
+        "annualLohnsteuerEuros": "3473",
+        "annualSolzCents": "0",
+        "lstDailyCents": "965",
+        "solzDailyCents": "0",
+        "dailyLeistungsentgeltCents": "6925",
+        "leistungssatzPct": "60",
+        "eligible": true,
+        "baseDurationMonths": "8",
+        "baseDurationDays": "240",
+        "sperrzeitReductionDays": "0",
+        "effectivePayableDays": "240",
+        "effectiveDailyAlg1Cents": "4155",
+        "effectiveMonthlyAlg1Cents": "124650",
+        "effectiveTotalAlg1Cents": "997200",
+        "sperrzeitLossCentsCounterfactual": "349020",
+        "grossReplacementBps": "4155"
+      },
+      "derivation": [
+        "Exact 16 insured months -> 8 months (240 days) duration.",
+        "Daily Bemessungsentgelt: €98.63, 20% SV: €19.73, LSt/yr (BMF PAP 2026 €36 bracket): €3473 (€9.65/d), SolZ/d: €0.00 -> Leistungsentgelt: €69.25/d.",
+        "ALG I (60%): €41.55/day × 30 = €1246.50/mo; payable 240 days = €9972.00 total."
+      ]
+    },
+    {
+      "id": "DE-ALG1-14-DUR-20M-10M-BOUNDARY",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "de-sgb3-pap-2026",
+      "sourceRefs": [
+        "SGB-III-147-20m-10m"
+      ],
+      "input": {
+        "monthlyGrossEur": "3000,00",
+        "taxClass": "I",
+        "hasChild": false,
+        "ageYears": "32",
+        "insuredMonths30m": "20",
+        "insuredMonths5y": "20",
+        "separationType": "termination"
+      },
+      "expected": {
+        "bbgCapped": false,
+        "dailyBemessungsentgeltCents": "9863",
+        "svPauschaleDailyCents": "1973",
+        "annualLohnsteuerEuros": "3473",
+        "annualSolzCents": "0",
+        "lstDailyCents": "965",
+        "solzDailyCents": "0",
+        "dailyLeistungsentgeltCents": "6925",
+        "leistungssatzPct": "60",
+        "eligible": true,
+        "baseDurationMonths": "10",
+        "baseDurationDays": "300",
+        "sperrzeitReductionDays": "0",
+        "effectivePayableDays": "300",
+        "effectiveDailyAlg1Cents": "4155",
+        "effectiveMonthlyAlg1Cents": "124650",
+        "effectiveTotalAlg1Cents": "1246500",
+        "sperrzeitLossCentsCounterfactual": "349020",
+        "grossReplacementBps": "4155"
+      },
+      "derivation": [
+        "Exact 20 insured months -> 10 months (300 days) duration.",
+        "Daily Bemessungsentgelt: €98.63, 20% SV: €19.73, LSt/yr (BMF PAP 2026 €36 bracket): €3473 (€9.65/d), SolZ/d: €0.00 -> Leistungsentgelt: €69.25/d.",
+        "ALG I (60%): €41.55/day × 30 = €1246.50/mo; payable 300 days = €12465.00 total."
+      ]
+    },
+    {
+      "id": "DE-ALG1-15-DUR-30M-AGE50-15M-SPERRZEIT-112D",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "de-sgb3-pap-2026",
+      "sourceRefs": [
+        "SGB-III-147-Age50-30m-15m",
+        "SGB-III-148-Quarter-Floor-112d"
+      ],
+      "input": {
+        "monthlyGrossEur": "4500,00",
+        "taxClass": "I",
+        "hasChild": false,
+        "ageYears": "50",
+        "insuredMonths30m": "30",
+        "insuredMonths5y": "30",
+        "separationType": "voluntary_quit"
+      },
+      "expected": {
+        "bbgCapped": false,
+        "dailyBemessungsentgeltCents": "14795",
+        "svPauschaleDailyCents": "2959",
+        "annualLohnsteuerEuros": "7719",
+        "annualSolzCents": "0",
+        "lstDailyCents": "2144",
+        "solzDailyCents": "0",
+        "dailyLeistungsentgeltCents": "9692",
+        "leistungssatzPct": "60",
+        "eligible": true,
+        "baseDurationMonths": "15",
+        "baseDurationDays": "450",
+        "sperrzeitReductionDays": "112",
+        "effectivePayableDays": "338",
+        "effectiveDailyAlg1Cents": "5815",
+        "effectiveMonthlyAlg1Cents": "174450",
+        "effectiveTotalAlg1Cents": "1965470",
+        "sperrzeitLossCentsCounterfactual": "651280",
+        "grossReplacementBps": "3877"
+      },
+      "derivation": [
+        "Age 50 + 30 months -> 15 months (450 days). Voluntary quit: floor(450/4) = 112 days reduction -> 338 payable days.",
+        "Daily Bemessungsentgelt: €147.95, 20% SV: €29.59, LSt/yr (BMF PAP 2026 €36 bracket): €7719 (€21.44/d), SolZ/d: €0.00 -> Leistungsentgelt: €96.92/d.",
+        "ALG I (60%): €58.15/day × 30 = €1744.50/mo; payable 338 days = €19654.70 total."
+      ]
+    },
+    {
+      "id": "DE-ALG1-16-DUR-36M-AGE55-18M",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "de-sgb3-pap-2026",
+      "sourceRefs": [
+        "SGB-III-147-Age55-36m-18m"
+      ],
+      "input": {
+        "monthlyGrossEur": "5000,00",
+        "taxClass": "I",
+        "hasChild": false,
+        "ageYears": "55",
+        "insuredMonths30m": "30",
+        "insuredMonths5y": "36",
+        "separationType": "termination"
+      },
+      "expected": {
+        "bbgCapped": false,
+        "dailyBemessungsentgeltCents": "16438",
+        "svPauschaleDailyCents": "3288",
+        "annualLohnsteuerEuros": "9288",
+        "annualSolzCents": "0",
+        "lstDailyCents": "2580",
+        "solzDailyCents": "0",
+        "dailyLeistungsentgeltCents": "10570",
+        "leistungssatzPct": "60",
+        "eligible": true,
+        "baseDurationMonths": "18",
+        "baseDurationDays": "540",
+        "sperrzeitReductionDays": "0",
+        "effectivePayableDays": "540",
+        "effectiveDailyAlg1Cents": "6342",
+        "effectiveMonthlyAlg1Cents": "190260",
+        "effectiveTotalAlg1Cents": "3424680",
+        "sperrzeitLossCentsCounterfactual": "856170",
+        "grossReplacementBps": "3805"
+      },
+      "derivation": [
+        "Age 55 + 36 months (last 5y) -> 18 months (540 days) duration.",
+        "Daily Bemessungsentgelt: €164.38, 20% SV: €32.88, LSt/yr (BMF PAP 2026 €36 bracket): €9288 (€25.80/d), SolZ/d: €0.00 -> Leistungsentgelt: €105.70/d.",
+        "ALG I (60%): €63.42/day × 30 = €1902.60/mo; payable 540 days = €34246.80 total."
+      ]
+    },
+    {
+      "id": "DE-ALG1-17-DUR-48M-AGE58-24M-SPERRZEIT-180D",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "de-sgb3-pap-2026",
+      "sourceRefs": [
+        "SGB-III-147-Age58-48m-24m",
+        "SGB-III-148-Quarter-180d"
+      ],
+      "input": {
+        "monthlyGrossEur": "6000,00",
+        "taxClass": "I",
+        "hasChild": false,
+        "ageYears": "58",
+        "insuredMonths30m": "30",
+        "insuredMonths5y": "48",
+        "separationType": "voluntary_quit"
+      },
+      "expected": {
+        "bbgCapped": false,
+        "dailyBemessungsentgeltCents": "19726",
+        "svPauschaleDailyCents": "3945",
+        "annualLohnsteuerEuros": "12719",
+        "annualSolzCents": "0",
+        "lstDailyCents": "3533",
+        "solzDailyCents": "0",
+        "dailyLeistungsentgeltCents": "12248",
+        "leistungssatzPct": "60",
+        "eligible": true,
+        "baseDurationMonths": "24",
+        "baseDurationDays": "720",
+        "sperrzeitReductionDays": "180",
+        "effectivePayableDays": "540",
+        "effectiveDailyAlg1Cents": "7349",
+        "effectiveMonthlyAlg1Cents": "220470",
+        "effectiveTotalAlg1Cents": "3968460",
+        "sperrzeitLossCentsCounterfactual": "1322820",
+        "grossReplacementBps": "3675"
+      },
+      "derivation": [
+        "Age 58 + 48 months -> 24 months (720 days). Voluntary quit: 1/4 = 180 days (6 months) reduction -> 540 payable days.",
+        "Daily Bemessungsentgelt: €197.26, 20% SV: €39.45, LSt/yr (BMF PAP 2026 €36 bracket): €12719 (€35.33/d), SolZ/d: €0.00 -> Leistungsentgelt: €122.48/d.",
+        "ALG I (60%): €73.49/day × 30 = €2204.70/mo; payable 540 days = €39684.60 total."
+      ]
+    },
+    {
+      "id": "DE-ALG1-18-SPERRZEIT-12M-90D-QUARTER-RULE",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "de-sgb3-pap-2026",
+      "sourceRefs": [
+        "SGB-III-148-159-Quarter-90d-vs-84d"
+      ],
+      "input": {
+        "monthlyGrossEur": "4000,00",
+        "taxClass": "I",
+        "hasChild": false,
+        "ageYears": "35",
+        "insuredMonths30m": "24",
+        "insuredMonths5y": "24",
+        "separationType": "voluntary_quit"
+      },
+      "expected": {
+        "bbgCapped": false,
+        "dailyBemessungsentgeltCents": "13151",
+        "svPauschaleDailyCents": "2630",
+        "annualLohnsteuerEuros": "6228",
+        "annualSolzCents": "0",
+        "lstDailyCents": "1730",
+        "solzDailyCents": "0",
+        "dailyLeistungsentgeltCents": "8791",
+        "leistungssatzPct": "60",
+        "eligible": true,
+        "baseDurationMonths": "12",
+        "baseDurationDays": "360",
+        "sperrzeitReductionDays": "90",
+        "effectivePayableDays": "270",
+        "effectiveDailyAlg1Cents": "5275",
+        "effectiveMonthlyAlg1Cents": "158250",
+        "effectiveTotalAlg1Cents": "1424250",
+        "sperrzeitLossCentsCounterfactual": "474750",
+        "grossReplacementBps": "3956"
+      },
+      "derivation": [
+        "12-month (360-day) claim with voluntary quit: 1/4 = 90 days (> 84d) -> 270 payable days (9 months).",
+        "Daily Bemessungsentgelt: €131.51, 20% SV: €26.30, LSt/yr (BMF PAP 2026 €36 bracket): €6228 (€17.30/d), SolZ/d: €0.00 -> Leistungsentgelt: €87.91/d.",
+        "ALG I (60%): €52.75/day × 30 = €1582.50/mo; payable 270 days = €14242.50 total."
+      ]
+    },
+    {
+      "id": "DE-ALG1-19-INELIGIBLE-5Y-24M-BUT-30M-8M",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "de-sgb3-pap-2026",
+      "sourceRefs": [
+        "SGB-III-142-143-Rahmenfrist-30m-vs-147-5y"
+      ],
+      "input": {
+        "monthlyGrossEur": "4000,00",
+        "taxClass": "I",
+        "hasChild": false,
+        "ageYears": "35",
+        "insuredMonths30m": "8",
+        "insuredMonths5y": "24",
+        "separationType": "termination"
+      },
+      "expected": {
+        "bbgCapped": false,
+        "dailyBemessungsentgeltCents": "13151",
+        "svPauschaleDailyCents": "2630",
+        "annualLohnsteuerEuros": "6228",
+        "annualSolzCents": "0",
+        "lstDailyCents": "1730",
+        "solzDailyCents": "0",
+        "dailyLeistungsentgeltCents": "8791",
+        "leistungssatzPct": "60",
+        "eligible": false,
+        "baseDurationMonths": "0",
+        "baseDurationDays": "0",
+        "sperrzeitReductionDays": "0",
+        "effectivePayableDays": "0",
+        "effectiveDailyAlg1Cents": "0",
+        "effectiveMonthlyAlg1Cents": "0",
+        "effectiveTotalAlg1Cents": "0",
+        "sperrzeitLossCentsCounterfactual": "0",
+        "grossReplacementBps": "0"
+      },
+      "derivation": [
+        "24 months in last 5 years but only 8 months in last 30 months (Rahmenfrist §§ 142, 143) -> Ineligible €0.00.",
+        "Daily Bemessungsentgelt: €131.51, 20% SV: €26.30, LSt/yr (BMF PAP 2026 €36 bracket): €6228 (€17.30/d), SolZ/d: €0.00 -> Leistungsentgelt: €87.91/d.",
+        "ALG I (60%): €0.00/day × 30 = €0.00/mo; payable 0 days = €0.00 total."
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "DE-ALG1-AMOUNT-001: Exact Euro cents (0,00 .. 1000000,00 EUR) with decimal comma, strictly rejecting thousands dots and sub-cent precision",
+      "digits": 2,
+      "decimal": ",",
+      "allowGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "max": "100000000",
+      "grouped": [
+        "4.000",
+        null
+      ],
+      "extra": [
+        [
+          "4000,00",
+          400000
+        ],
+        [
+          "8450,00",
+          845000
+        ],
+        [
+          "4.000,00",
+          null
+        ],
+        [
+          "4000,555",
+          null
+        ],
+        [
+          "-100,00",
+          null
+        ],
+        [
+          "1000000,00",
+          100000000
+        ],
+        [
+          "1000000,01",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "monthlyGrossEurField": {
+        "basis": "DE-ALG1-FIELD-GROSS-001: Monthly gross salary accepts 0,00..1000000,00 EUR without thousands grouping, and retracts on malformed inputs",
+        "field": "monthlyGrossEur",
+        "outputId": "effectiveMonthlyAlg1Cents",
+        "valid": [
+          "4000,00",
+          158250
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-500,00",
+            null
+          ],
+          [
+            "4.000,00",
+            null
+          ],
+          [
+            "4000,123",
+            null
+          ],
+          [
+            "1000000,01",
+            null
+          ],
+          [
+            "0,00",
+            0
+          ],
+          [
+            "8450,00",
+            281010
+          ]
+        ]
+      },
+      "ageYearsField": {
+        "basis": "DE-ALG1-FIELD-AGE-001: Age at claim start accepts whole integers 15..67 and retracts on invalid inputs",
+        "field": "ageYears",
+        "outputId": "baseDurationMonths",
+        "valid": [
+          "35",
+          12
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "14",
+            null
+          ],
+          [
+            "68",
+            null
+          ],
+          [
+            "35,5",
+            null
+          ],
+          [
+            "-5",
+            null
+          ],
+          [
+            "58",
+            12
+          ]
+        ]
+      },
+      "insuredMonths30mField": {
+        "basis": "DE-ALG1-FIELD-MONTHS30M-001: Insured months in last 30m accepts whole integers 0..30 with strict insuredMonths30m <= insuredMonths5y cross-field guard",
+        "field": "insuredMonths30m",
+        "outputId": "baseDurationMonths",
+        "valid": [
+          "24",
+          12
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "31",
+            null
+          ],
+          [
+            "25",
+            null
+          ],
+          [
+            "12,5",
+            null
+          ],
+          [
+            "11",
+            0
+          ],
+          [
+            "12",
+            12
+          ]
+        ]
+      },
+      "insuredMonths5yField": {
+        "basis": "DE-ALG1-FIELD-MONTHS5Y-001: Insured months in last 5y accepts whole integers 0..60 and retracts on empty, negative, fractional, or >60",
+        "field": "insuredMonths5y",
+        "outputId": "baseDurationMonths",
+        "valid": [
+          "24",
+          12
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "61",
+            null
+          ],
+          [
+            "12,5",
+            null
+          ],
+          [
+            "24",
+            12
+          ],
+          [
+            "36",
+            12
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "qualifyingMonths30m12Cliff": {
+        "basis": "DE-ALG1-BOUNDARY-30M-CLIFF: Qualifying period (§§ 142, 143 SGB III) steps from 0 months at 11m/30m to full 5y entitlement (12m) at 12m/30m",
+        "field": "insuredMonths30m",
+        "outputId": "baseDurationMonths",
+        "before": [
+          "11",
+          0
+        ],
+        "at": [
+          "12",
+          12
+        ],
+        "after": [
+          "24",
+          12
+        ]
+      },
+      "bbgCap2026Boundary": {
+        "basis": "DE-ALG1-BOUNDARY-BBG-2026: 2026 nationwide BBG (€8,450/mo) caps monthly ALG I at €8,450.00",
+        "field": "monthlyGrossEur",
+        "outputId": "effectiveMonthlyAlg1Cents",
+        "before": [
+          "8400,00",
+          279960
+        ],
+        "at": [
+          "8450,00",
+          281010
+        ],
+        "after": [
+          "8451,00",
+          281010
+        ]
+      },
+      "age50DurationBoundary": {
+        "basis": "DE-ALG1-BOUNDARY-AGE50-15M: With 30m/5y & 30m/30m, age 49 caps at 12m while age 50 unlocks 15m",
+        "field": "ageYears",
+        "outputId": "baseDurationMonths",
+        "before": [
+          {
+            "ageYears": "49",
+            "insuredMonths30m": "30",
+            "insuredMonths5y": "30"
+          },
+          12
+        ],
+        "at": [
+          {
+            "ageYears": "50",
+            "insuredMonths30m": "30",
+            "insuredMonths5y": "30"
+          },
+          15
+        ],
+        "after": [
+          {
+            "ageYears": "55",
+            "insuredMonths30m": "30",
+            "insuredMonths5y": "36"
+          },
+          18
+        ]
+      },
+      "age58MaxDurationBoundary": {
+        "basis": "DE-ALG1-BOUNDARY-AGE58-24M: With 48m/5y & 30m/30m, age 57 caps at 18m while age 58 unlocks 24m max",
+        "field": "ageYears",
+        "outputId": "baseDurationMonths",
+        "before": [
+          {
+            "ageYears": "57",
+            "insuredMonths30m": "30",
+            "insuredMonths5y": "48"
+          },
+          18
+        ],
+        "at": [
+          {
+            "ageYears": "58",
+            "insuredMonths30m": "30",
+            "insuredMonths5y": "48"
+          },
+          24
+        ],
+        "after": [
+          {
+            "ageYears": "60",
+            "insuredMonths30m": "30",
+            "insuredMonths5y": "48"
+          },
+          24
+        ]
+      },
+      "sperrzeitQuarterVs84dBoundary": {
+        "basis": "DE-ALG1-BOUNDARY-SPERRZEIT-QUARTER: Voluntary quit Sperrzeit reduces entitlement by max(84d, floor(baseDays/4))",
+        "field": "insuredMonths5y",
+        "outputId": "sperrzeitReductionDays",
+        "before": [
+          {
+            "insuredMonths30m": "20",
+            "insuredMonths5y": "20",
+            "separationType": "voluntary_quit"
+          },
+          84
+        ],
+        "at": [
+          {
+            "insuredMonths30m": "24",
+            "insuredMonths5y": "24",
+            "separationType": "voluntary_quit"
+          },
+          90
+        ],
+        "after": [
+          {
+            "insuredMonths30m": "30",
+            "insuredMonths5y": "48",
+            "ageYears": "58",
+            "separationType": "voluntary_quit"
+          },
+          180
+        ]
+      },
+      "childRate60vs67Boundary": {
+        "basis": "DE-ALG1-BOUNDARY-CHILD-RATE: Eligible child switches Leistungssatz from 60% to 67% (§ 149 SGB III)",
+        "field": "hasChild",
+        "outputId": "effectiveMonthlyAlg1Cents",
+        "before": [
+          {
+            "hasChild": false
+          },
+          158250
+        ],
+        "at": [
+          {
+            "hasChild": true
+          },
+          176700
+        ],
+        "after": [
+          {
+            "hasChild": true,
+            "taxClass": "III"
+          },
+          198240
+        ]
+      }
+    }
+  }
+}

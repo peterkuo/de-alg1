@@ -1,0 +1,78 @@
+{
+  "version": "1.0.1",
+  "sourceVersion": "calculator-kit-1.0.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "DE-ALG1-AMOUNT-001: Exact Euro cents (0,00 .. 1000000,00 EUR) with decimal comma, strictly rejecting thousands dots and sub-cent precision",
+      "regional": true
+    },
+    "monthlyGrossEurField": {
+      "kind": "field",
+      "basis": "DE-ALG1-FIELD-GROSS-001: Monthly gross salary accepts 0,00..1000000,00 EUR without thousands grouping, and retracts on malformed inputs",
+      "regional": true
+    },
+    "ageYearsField": {
+      "kind": "field",
+      "basis": "DE-ALG1-FIELD-AGE-001: Age at claim start accepts whole integers 15..67 and retracts on invalid inputs",
+      "regional": true
+    },
+    "insuredMonths30mField": {
+      "kind": "field",
+      "basis": "DE-ALG1-FIELD-MONTHS30M-001: Insured months in last 30m accepts whole integers 0..30 with strict insuredMonths30m <= insuredMonths5y cross-field guard",
+      "regional": true
+    },
+    "insuredMonths5yField": {
+      "kind": "field",
+      "basis": "DE-ALG1-FIELD-MONTHS5Y-001: Insured months in last 5y accepts whole integers 0..60 and retracts on empty, negative, fractional, or >60",
+      "regional": true
+    },
+    "qualifyingMonths30m12Cliff": {
+      "kind": "boundary",
+      "basis": "DE-ALG1-BOUNDARY-30M-CLIFF: Qualifying period (§§ 142, 143 SGB III) steps from 0 months at 11m/30m to full 5y entitlement (12m) at 12m/30m",
+      "regional": true
+    },
+    "bbgCap2026Boundary": {
+      "kind": "boundary",
+      "basis": "DE-ALG1-BOUNDARY-BBG-2026: 2026 nationwide BBG (€8,450/mo) caps monthly ALG I at €8,450.00",
+      "regional": true
+    },
+    "age50DurationBoundary": {
+      "kind": "boundary",
+      "basis": "DE-ALG1-BOUNDARY-AGE50-15M: With 30m/5y & 30m/30m, age 49 caps at 12m while age 50 unlocks 15m",
+      "regional": true
+    },
+    "age58MaxDurationBoundary": {
+      "kind": "boundary",
+      "basis": "DE-ALG1-BOUNDARY-AGE58-24M: With 48m/5y & 30m/30m, age 57 caps at 18m while age 58 unlocks 24m max",
+      "regional": true
+    },
+    "sperrzeitQuarterVs84dBoundary": {
+      "kind": "boundary",
+      "basis": "DE-ALG1-BOUNDARY-SPERRZEIT-QUARTER: Voluntary quit Sperrzeit reduces entitlement by max(84d, floor(baseDays/4))",
+      "regional": true
+    },
+    "childRate60vs67Boundary": {
+      "kind": "boundary",
+      "basis": "DE-ALG1-BOUNDARY-CHILD-RATE: Eligible child switches Leistungssatz from 60% to 67% (§ 149 SGB III)",
+      "regional": true
+    }
+  }
+}

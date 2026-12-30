@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="de" data-region="DE">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="de-alg1 — a simple offline counter for phones, tablets and desktops.">
+  <meta name="theme-color" content="#f5f3ee">
+  <meta name="description" content="Arbeitslosengeld I (ALG I) Rechner 2026 für Deutschland: exakte Berechnung nach SGB III §§ 142–159 & BMF PAP 2026 (BBG €8.450, Steuerklassen I–VI, 60%/67%, Sperrzeit-Vergleich) 100 % offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="de-alg1">
-  <meta property="og:description" content="de-alg1 — a simple offline counter for phones, tablets and desktops.">
-  <title>de-alg1</title>
+  <meta property="og:title" content="Arbeitslosengeld I Rechner 2026 (DE)">
+  <meta property="og:description" content="Lokale & exakte Berechnung des Arbeitslosengeldes I (ALG I) 2026: Bemessungs- & Leistungsentgelt, BMF PAP 2026 Steuerklassen I–VI, 6–24 Monate Dauer & Sperrzeit-Verlust.">
+  <title>Arbeitslosengeld I Rechner 2026 (DE)</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -17,6 +17,9 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -24,59 +27,275 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
-    <header>
-      <strong dir="ltr">de-alg1</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+  <main data-region="DE">
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2.5"/><path d="M8 5V3.5A1.5 1.5 0 0 1 9.5 2h5A1.5 1.5 0 0 1 16 3.5V5"/><path d="M3 11h18"/><path d="M10 15h4"/></svg>
+          <strong id="appTitle" data-text="appTitle">Arbeitslosengeld I</strong>
+          <span id="regionBadge" class="region-pill" dir="ltr" data-text="regionBadge">DE · 2026</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <button id="undoStepBtn" type="button" class="icon-btn" aria-label="Rückgängig" disabled>↶</button>
+        <button id="redoStepBtn" type="button" class="icon-btn" aria-label="Wiederholen" disabled>↷</button>
+        <button id="help" type="button" class="icon-btn" aria-label="Hilfe und Einstellungen" aria-haspopup="dialog">?</button>
+      </div>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div id="lawReview" class="law-banner" role="status" hidden>
+      <span data-text="lawReviewText">Rechengrößen &amp; Steuertarif 2026 (BBG €8.450/Mon., Grundfreibetrag €12.348). Ab 1. Januar 2027 bitte neue SV-Rechengrößen &amp; BMF PAP prüfen.</span>
+    </div>
+
+    <div id="storageBanner" class="storage-banner" role="status" hidden>
+      <span data-text="storageRecoveryMsg">Gespeicherte Daten hatten ein ungültiges Format. Sichere Standardwerte wurden geladen.</span>
+      <button id="recoverStorageBtn" type="button" class="btn-ghost" data-text="storageRecoverBtn">Gespeicherte Daten zurücksetzen</button>
+    </div>
+
+    <div id="errorBanner" class="storage-banner" role="alert" hidden>
+      <span data-text="errorRecovery">Unerwarteter Fehler. Bitte Felder zurücksetzen oder Seite neu laden.</span>
+      <button id="errorReset" type="button" class="btn-ghost" data-text="reset">Zurücksetzen</button>
+    </div>
+
+    <div class="workbench-grid">
+      <section class="card hero-card" aria-live="polite">
+        <div class="hero-head">
+          <span class="label" data-text="heroLabel">Arbeitslosengeld I (ALG I · SGB III 2026)</span>
+          <span id="statusPill" class="status-pill" data-status="ok">Anspruch · 12 Monate (60%)</span>
+        </div>
+
+        <div class="hero-metric">
+          <output id="heroMonthlyOut" dir="ltr">1.582,50 € / Monat</output>
+          <span id="heroSubOut" class="sub-metric num" dir="ltr">Tagessatz: 52,75 € × 30 Tage · Gesamt (360 Tage): 18.990,00 € · 39,56% vom Brutto</span>
+        </div>
+
+        <div class="compare-bars" aria-hidden="true">
+          <div class="bar-row">
+            <span class="bar-label" data-text="barTermLabel">Kündigung (0 Wo.)</span>
+            <div class="bar-track"><span id="barTermFill" class="bar-fill bar-option is-winner" style="width:89.6%"></span></div>
+            <strong id="barTermVal" class="bar-val num accent-text" dir="ltr">18.990,00 €</strong>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label" data-text="barQuitLabel">Eigenkünd. (12 Wo.)</span>
+            <div class="bar-track"><span id="barQuitFill" class="bar-fill bar-option" style="width:67.2%"></span></div>
+            <strong id="barQuitVal" class="bar-val num" dir="ltr">14.242,50 €</strong>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label" data-text="barChildLabel">Mit Kind (67% ges.)</span>
+            <div class="bar-track"><span id="barChildFill" class="bar-fill bar-option" style="width:100%"></span></div>
+            <strong id="barChildVal" class="bar-val num" dir="ltr">21.204,00 €</strong>
+          </div>
+        </div>
+
+        <div class="hero-foot-grid">
+          <div class="foot-cell">
+            <span class="muted" data-text="kpiLeistungLabel">Bemessungs- &amp; Leistungsentgelt</span>
+            <strong id="leistungOut" class="num" dir="ltr">87,91 € / Tag</strong>
+            <small id="leistungSub" class="cell-sub num">Brutto/Tag: 131,51 € − 20% SV − LSt 17,30 €</small>
+          </div>
+          <div class="foot-cell">
+            <span class="muted" data-text="kpiRateLabel">Leistungssatz &amp; Kind-Bonus</span>
+            <strong id="rateOut" class="num">60% · 67%: 1.767,00 €</strong>
+            <small id="rateSub" class="cell-sub num">Ohne Kind (mit Kind: +184,50 €/Mon.)</small>
+          </div>
+          <div class="foot-cell">
+            <span class="muted" data-text="kpiDurationLabel">Anspruchsdauer (§ 147 SGB III)</span>
+            <strong id="durationOut" class="num">12 Monate (360 Tage)</strong>
+            <small id="durationSub" class="cell-sub num">Alter 35 J. · 24/30M · 24/5J (unter BBG)</small>
+          </div>
+          <div class="foot-cell">
+            <span class="muted" data-text="kpiSperrLabel">Sperrzeit-Vergleich (§§ 159, 148)</span>
+            <strong id="sperrOut" class="num accent-text">0,00 € (Kündigung)</strong>
+            <small id="sperrSub" class="cell-sub num">Bei Eigenkündigung: −4.747,50 € (−90 Tage)</small>
+          </div>
+        </div>
+
+        <p id="insightBanner" class="insight-banner" data-tone="ok">Nach § 153 SGB III (StKl I, BMF PAP 2026 ohne Kirchensteuer) ergibt sich ein tägliches Leistungsentgelt von 87,91 € → 60% = 52,75 €/Tag (1.582,50 €/Monat × 12 Mon. = 18.990,00 €).</p>
+      </section>
+
+      <section class="card controls-card">
+        <div class="field">
+          <span class="label" data-text="presetSectionLabel">Schnell-Szenarien (2026 · bundeseinheitliche BBG €8.450)</span>
+          <div class="preset-grid-4" role="group">
+            <button id="presetStdBtn" type="button" class="preset-btn" aria-pressed="true" data-text="presetStd">Standard · 4.000 € (I)</button>
+            <button id="presetFamilyBtn" type="button" class="preset-btn" aria-pressed="false" data-text="presetFamily">Familie · 5.000 € (III · 67%)</button>
+            <button id="presetSeniorBtn" type="button" class="preset-btn" aria-pressed="false" data-text="presetSenior">BBG Max · 58 J. (24 Mon.)</button>
+            <button id="presetQuitBtn" type="button" class="preset-btn" aria-pressed="false" data-text="presetQuit">Eigenkündigung · Sperrzeit</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="grossInput" class="label" data-text="grossLabel">Ø Bruttogehalt / Monat (letzte 12 Mon., € · BBG 2026: 8.450 €)</label>
+          <div class="stepper">
+            <button id="grossDown" type="button" aria-label="-250 €">−250</button>
+            <input size="1" id="grossInput" type="text" inputmode="decimal" autocomplete="off" data-min="0,00 €" data-max="1000000,00 €" value="4000,00" dir="ltr">
+            <button id="grossUp" type="button" aria-label="+250 €">+250</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="taxClassLabel">Lohnsteuerklasse am 1. Januar (§ 153 Abs. 2 SGB III)</span>
+          <div class="seg-row-6" role="group">
+            <button type="button" class="seg-btn" data-tax-class="I" aria-pressed="true">I</button>
+            <button type="button" class="seg-btn" data-tax-class="II" aria-pressed="false">II</button>
+            <button type="button" class="seg-btn" data-tax-class="III" aria-pressed="false">III</button>
+            <button type="button" class="seg-btn" data-tax-class="IV" aria-pressed="false">IV</button>
+            <button type="button" class="seg-btn" data-tax-class="V" aria-pressed="false">V</button>
+            <button type="button" class="seg-btn" data-tax-class="VI" aria-pressed="false">VI</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="childLabel">Leistungssatz (§ 149 SGB III)</span>
+          <div class="seg-row-2" role="group">
+            <button type="button" class="seg-btn" data-has-child="false" aria-pressed="true" data-text="childNo">Ohne Kind (60%)</button>
+            <button type="button" class="seg-btn" data-has-child="true" aria-pressed="false" data-text="childYes">Mit Kind (67%)</button>
+          </div>
+        </div>
+
+        <div class="triple-grid-3">
+          <div class="field">
+            <label for="ageInput" class="label" data-text="ageLabel">Alter (15–67 J.)</label>
+            <div class="stepper">
+              <button id="ageDown" type="button" aria-label="-1">−1</button>
+              <input size="1" id="ageInput" type="text" inputmode="numeric" autocomplete="off" data-min="15" data-max="67" value="35" dir="ltr">
+              <button id="ageUp" type="button" aria-label="+1">+1</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="months30mInput" class="label" data-text="months30mLabel">Vers.-Mon. (30 M. · 0–30)</label>
+            <div class="stepper">
+              <button id="months30mDown" type="button" aria-label="-1">−1</button>
+              <input size="1" id="months30mInput" type="text" inputmode="numeric" autocomplete="off" data-min="0" data-max="30" value="24" dir="ltr">
+              <button id="months30mUp" type="button" aria-label="+1">+1</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="monthsInput" class="label" data-text="monthsLabel">Vers.-Mon. (5 J. · 0–60)</label>
+            <div class="stepper">
+              <button id="monthsDown" type="button" aria-label="-1">−1</button>
+              <input size="1" id="monthsInput" type="text" inputmode="numeric" autocomplete="off" data-min="0" data-max="60" value="24" dir="ltr">
+              <button id="monthsUp" type="button" aria-label="+1">+1</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="separationLabel">Beendigungsgrund (§§ 148, 159 SGB III)</span>
+          <div class="seg-row-2" role="group">
+            <button type="button" class="seg-btn" data-separation-type="termination" aria-pressed="true" data-text="sepTermination">Arbeitgeber-Kündigung (keine Sperrzeit)</button>
+            <button type="button" class="seg-btn" data-separation-type="voluntary_quit" aria-pressed="false" data-text="sepQuit">Eigenkündigung (12 Wo. Sperrzeit + ≥1/4 Kürzung)</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card actions-card">
+        <p id="formulaRuleBar" class="statutory-bar" data-text="formulaRuleBar">Exakte Cent-Arithmetik (BigInt HALF_UP) · SGB III §§ 142–159 &amp; BMF PAP 2026 (§ 32a EStG, ohne KiSt)</p>
+        <div class="trace-meta" dir="ltr">
+          <span data-text="traceLabel">Aktive Regel:</span>
+          <code id="traceRuleVal">de-sgb3-pap-2026 · 2026-12-30</code>
+        </div>
+
+        <button id="shareIncludeScenarioBtn" type="button" class="privacy-optin-btn" aria-pressed="false">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span data-text="shareIncludeScenarioLabel">Meine Eingaben, Beträge &amp; Szenario-Link (#) beim Teilen einschließen</span>
+        </button>
+
+        <div class="action-row">
+          <button id="shareBtn" type="button" class="btn-primary">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/></svg>
+            <span data-text="shareResultBtn">Teilen</span>
+          </button>
+          <button id="copySummary" type="button" class="btn-secondary">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-text="copySummary">Kopieren</span>
+          </button>
+          <button id="exportCsvBtn" type="button" class="btn-ghost" data-text="exportCsvBtn">CSV</button>
+          <button id="printBtn" type="button" class="btn-ghost" data-text="printBtn">Drucken</button>
+          <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Zurücksetzen</button>
+        </div>
+
+        <div id="copyFallbackBox" class="copy-fallback" hidden>
+          <div class="copy-fallback-head">
+            <label for="copyFallbackArea" data-text="copyManualHint">Zusammenfassung markieren und kopieren:</label>
+            <button id="closeCopyFallbackBtn" type="button" class="btn-ghost" data-text="close">Schließen</button>
+          </div>
+          <textarea id="copyFallbackArea" rows="4" readonly></textarea>
+        </div>
+
+        <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort">Unverbindliche lokale Modellrechnung nach SGB III &amp; BMF PAP 2026 (BBG €8.450/Mon.) — ersetzt keinen amtlichen BA-Bescheid.</p>
+      </section>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
     <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" aria-label="Close">×</button>
+      <h2 id="guide" data-text="help">Hilfe &amp; Einstellungen</h2>
+      <button id="close" aria-label="Schließen">×</button>
     </form>
+
     <div class="lang-row">
-      <label for="language" data-text="language">Language</label>
-      <select id="language" aria-label="Language"></select>
+      <label for="language" data-text="language">Sprache</label>
+      <select id="language" aria-label="Sprache"></select>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+
+    <button id="share" type="button" class="share-top-btn">
+      <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/></svg>
+      <span data-text="share">App-Link teilen</span>
+    </button>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">Gesetzliche Grundlage 2026 (SGB III &amp; BMF PAP 2026)</h3>
+      <p data-text="rulesBody"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="disclaimerHeading">Hinweis &amp; Ausschlüsse</h3>
+      <p data-text="disclaimerBody"></p>
+    </section>
+
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <button id="update" type="button" data-text="checkUpdate" hidden>Nach Updates suchen und installieren</button>
     <p data-text="browserUpdates"></p>
     <span id="updateStatus" role="status"></span>
     <a id="offline" href="./offline.html" download="de-alg1.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+      <span data-text="download">Offline-HTML herunterladen</span> <small dir="ltr">Ctrl+S · ⌘S</small>
     </a>
     <p data-text="downloadHelp"></p>
     <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <summary data-text="pastTitle">Frühere Versionen</summary>
+      <div class="current-version"><span data-text="pastCurrent">Aktuelle Version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
       <p data-text="pastHint"></p>
       <p id="versionNotice" role="status" hidden></p>
       <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Alle Versionen anzeigen</button>
     </details>
     <h3>iPhone / iPad</h3>
     <p data-text="installApple"></p>
     <h3>Android</h3>
     <p data-text="installAndroid"></p>
     <!-- /web:install -->
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=de-alg1&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Weitere Web-Apps von TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=de-alg1&amp;lang=de" target="_blank" rel="noopener noreferrer" data-text="feedback">Fehler melden / Vorschlag senden</a>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Rückgängig</button>
+  </div>
 </body>
 </html>

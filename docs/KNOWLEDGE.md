@@ -1,52 +1,18 @@
-# de-alg1 專案知識庫
+# Knowledge — `de-alg1` (Germany ALG I 2026)
 
-> 最後壓縮日期：待初次整理
-> 本檔為 `de-alg1` 專案專屬知識（純標準 Markdown、隨專案 Git 保存，換任何 AI 皆可無痛接手；壓縮後建議 ≤ 150 行，不抄錄全域共通規範）。完整規則見 `../webapp-kit/docs/KNOWLEDGE.md`。
+## 🎯 願景、憲法與真人原話
+- M06 Unemployment Insurance (`DE-National`, `EUR`, `(A)`-class `data-region="DE"`, bilingual `[de, en]` + 18-language `directory-names.json`).
+- Pure deterministic `BigInt` calculation engine (`calculator-kit` descriptor), strict API validation (zero silent fallback/clamping), full counterfactual reconciliation (60% vs 67% child rate; Termination vs Voluntary Quit Sperrzeit), default-deny Share privacy (`privacy.share: "none"` + opt-in `#shareIncludeScenarioBtn`).
 
-## 領域與參考關係（R223）
+## 💡 給人看的技術真相與決策依據
+- **BMF PAP 2026 Anlage 2 €36 annual bracket upper bound**: Official BMF Lohnsteuertabelle evaluates daily wages (`× 360 / ÷ 360`) at the upper bound of €36 annual brackets (`floor(zre4 / 36€) × 36€ + 35.99€`), matching all 8 official BMF PAP 2026 Anlage 2 p.21 Prüftabelle test points (`19,980 I=404, V=2,289, VI=2,821; 22,500 I=818, II=36, V=3,141; 29,988 I=2,299, VI=6,203`) with **0 € error**!
+- **Separate `insuredMonths30m` (Rahmenfrist §§ 142, 143) vs `insuredMonths5y` (Duration § 147)**: Eligibility requires ≥ 12 insured months in the last 30 months (while duration depends on age & insured months in the last 5 years), with strict cross-field guard `insuredMonths30m <= insuredMonths5y` (zero silent clamping).
+- **Horner's form + SolZ proof**: Expanding §32a EStG 2026 progression zones in Horner's form and noting that `m5LeW2 <= 10,448 < 20,350` (SolZ Freigrenze) keeps the 177-node BigInt descriptor at DAG depth ≤ 32 with zero floats.
+- **15-month (450-day) Sperrzeit 1/4 rounding**: `450 / 4 = 112.5` days; per BA practice in favor of claimants (`§ 148 SGB III`), reduction is floored to 112 days (338 payable days).
 
-依共用庫 docs/KNOWLEDGE-LINKS.md 填主領域、次領域、家族文件及功能關係。沒有母版可留空陣列。僅記可公開的依據。
+## ⭐ 核心決策與踩坑解法
+- `calculator-kit` `money` input `max` is in minor units (`"100000000"` = €1,000,000.00), not major units.
+- `DERIVED_OUTPUT_IDS` includes `'traceRuleVal'` and clears all stale highlight classes (`is-winner`, `is-warn`, `accent-text`, `negative-text`, `muted-hero`) on invalid draft retraction (R266).
 
-```knowledge-links
-{"app":"de-alg1","domain":"待填","secondary":[],"families":[],"links":[]}
-```
-
-## ⚠️ 待裁決衝突／待確認是否過時
-
-依 [測試範圍與來源索引](../tools/test-profile.json) 回查原始定案與限制。遇未解衝突列出具體證據與選項，其他驗收繼續。初審只提供中性資料。
-
-（目前無）
-
-## 🎯 第一層：願景、憲法與真人定案（神聖不可動區）
-
-> 僅在使用者明確拍板後才可增修或廢止；壓縮時不得自動刪除或改寫。任何 AI 接手前必先完整閱讀此區。
-
-### 專案願景與「為什麼要做」
-- （用一句話寫明本專案的核心價值與存在理由）
-
-### 🏛️ 不可動憲法原則
-- （待本專案確立不可妥協的核心原則後補入）
-
-### 真人定案摘要與代號
-- 只存可公開摘要。私人原話及私人路徑不入庫。沿用 tools/test-profile.json 來源 ID，記核准日期、版本、理由、保護的操作與畫面、例外和取代關係。指定保留舊版時附基準提交與核准差異。
-
-## 💡 第二層：給人看的技術真相與決策依據（消滅 AI 黑盒）
-
-> 專門用白話記錄「AI 知道、但真人未必清楚」的平台限制、隱藏假設、技術取捨代價與未來升級選項，供使用者隨時據以下決定。
-
-- （範例：`YYYY-MM-DD`｜平台限制／取捨主題｜白話說明影響與代價｜未來可選方案）
-
-## ⭐ 第三層：核心決策與踩坑解法（按重要度排序）
-
-### 關鍵決策（為何這樣做）
-- （範例：`YYYY-MM-DD`｜主題｜結論與理由｜捨棄方案）
-
-### 踩坑與解法（防重踩）
-- （範例：`YYYY-MM-DD`｜現象｜根因與解法｜選填單向提煉標籤 `[promote:family]` 或 `[promote:global]`）
-
-### 🚫 故意不做／已否決方案（Anti-Patterns）
-- （範例：`YYYY-MM-DD`｜刻意不做／已否決的做法｜一句原因，防止後續 AI 重複提議或重踩）
-
-## 📥 第四層：近期討論收件區（待壓縮）
-
-> 日常討論拍板、解坑、換題、收尾或點名記錄時自動追加於此；滿 10 則、超過 180 行、滿 30 天或里程碑完成時壓縮上移並清空。跨案有價值者加 `[promote:family]` 或 `[promote:global]` 供 `knowledge-check.mjs` 自動彙總。
+## 📥 近期收件區
+- v001 initial build completed with 18 independent-hand-calculation oracles and 10 R230 probes.

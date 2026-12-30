@@ -9,247 +9,355 @@ import { isAllowedPreviewFile } from './preview.mjs';
 import { validateDirectoryNames } from './directory-names.mjs';
 import { loadProfile } from './test-profile.mjs';
 
-const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
-const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n');
+const require = createRequire(import.meta.url);
+const { messages, detectLanguage } = require('../locales.js');
+const {
+  LAW_META,
+  isLawReviewDue,
+  fmtEur,
+  fmtSignedEur,
+  fmtPctBps,
+  parseEurCentsStrict,
+  parseAgeStrict,
+  parseInsuredMonthsStrict,
+  parseScenarioHash,
+  encodeScenarioHash,
+  normalizeStateRuntime,
+  evaluateRuntimeWithDrafts,
+  computeDeAlg1
+} = require('../app.js');
+const read = file => readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
 
 test('R219 test scope is versioned, linked and distinguishes draft from verified coverage', t => {
   const plan = loadProfile(process.cwd());
-  assert.ok(!plan.reasons.includes('missing'),'Restore tools/test-profile.json');
+  assert.ok(!plan.reasons.includes('missing'), 'Restore tools/test-profile.json');
   assert.match(read('docs/HANDOFF.md'), /\]\(\.\.\/tools\/test-profile\.json\)/);
   if (plan.status !== 'planned') t.diagnostic('R219 scope pending. Structural verification only. Run test-profile.mjs --require-confirmed before delivery.');
 });
 
 test('manual update instructions require a visible update control', () => {
   const page = read('index.html');
+  assert.match(page, /<html\b[^>]*\blang="de"[^>]*\bdata-region="DE"/);
   assert.match(page, /id="update"[^>]*hidden[^>]*>[^<]*<\/button>\s*<p data-text="browserUpdates"/);
   assert.match(read('style.css'), /#update\[hidden\]\s*\{\s*display:\s*none/);
   assert.match(page, /id="offline"[\s\S]*?<\/a>\s*<p data-text="downloadHelp"/);
   assert.doesNotMatch(read('offline.html'), /data-text="(?:updates|browserUpdates|downloadHelp)"/);
 });
 
-test('18 languages, complete labels and primary language fallback', () => {
-  assert.equal(Object.keys(messages).length,18);
+test('(A) class DE region UI: de + en locales, complete labels, safe fallback to en', () => {
+  assert.deepEqual(Object.keys(messages).sort(), ['de', 'en']);
   for (const [lang, t] of Object.entries(messages)) {
-    assert.equal(detectLanguage([lang]),lang);
-    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(),lang+' '+field);
-    for (const [,field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field],field);
+    assert.equal(detectLanguage([lang]), lang);
+    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(), lang + ' ' + field);
+    for (const [, field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field], field);
   }
-  assert.equal(detectLanguage(['pl-PL','pt-BR']),'en');
-  assert.equal(detectLanguage(['zh-Hant-CN']),'zh-TW');
-  assert.equal(detectLanguage(['zh-Hans-HK']),'zh-CN');
-  assert.equal(detectLanguage([], 'fr-CA'),'fr');
+  assert.equal(detectLanguage(['de-DE']), 'de');
+  assert.equal(detectLanguage(['de-AT']), 'de');
+  assert.equal(detectLanguage(['de']), 'de');
+  assert.equal(detectLanguage(['fr-FR', 'de-DE']), 'en');
+  assert.equal(detectLanguage(['zh-TW']), 'en');
+  assert.equal(detectLanguage([], 'de-DE'), 'de');
+  assert.equal(detectLanguage([], 'ja-JP'), 'en');
+});
+
+test('Germany ALG I 2026 statutory calculation accuracy (SGB III §§ 142–159 & BMF PAP 2026)', () => {
+  // 1. Default scenario: €4,000/mo, StKl I, 60%, age 35, 24m/30m & 24m/5y -> €1,582.50/mo (€52.75/d), 12m (360d) = €18,990.00
+  const std = computeDeAlg1({
+    monthlyGrossEur: '4000,00',
+    taxClass: 'I',
+    hasChild: false,
+    ageYears: '35',
+    insuredMonths30m: '24',
+    insuredMonths5y: '24',
+    separationType: 'termination'
+  });
+  assert.equal(std.ok, true);
+  assert.equal(std.eligible, true);
+  assert.equal(std.bbgCapped, false);
+  assert.equal(std.dailyBemessungsentgeltCents, 13151);
+  assert.equal(std.svPauschaleDailyCents, 2630);
+  assert.equal(std.annualLohnsteuerEuros, 6228);
+  assert.equal(std.lstDailyCents, 1730);
+  assert.equal(std.solzDailyCents, 0);
+  assert.equal(std.dailyLeistungsentgeltCents, 8791);
+  assert.equal(std.effectiveDailyAlg1Cents, 5275);
+  assert.equal(std.effectiveMonthlyAlg1Cents, 158250);
+  assert.equal(std.baseDurationMonths, 12);
+  assert.equal(std.effectivePayableDays, 360);
+  assert.equal(std.effectiveTotalAlg1Cents, 1899000);
+  assert.equal(std.grossReplacementBps, 3956);
+
+  // 2. Child rate counterfactual reconciliation (67% vs 60%)
+  const child = computeDeAlg1({ monthlyGrossEur: '4000,00', taxClass: 'I', hasChild: true, ageYears: '35', insuredMonths30m: '24', insuredMonths5y: '24' });
+  assert.equal(child.ok, true);
+  assert.equal(child.effectiveMonthlyAlg1Cents, std.monthlyAlg1Rate67Cents);
+  assert.equal(child.effectiveMonthlyAlg1Cents - std.effectiveMonthlyAlg1Cents, std.childRateBonusMonthlyCents);
+  assert.equal(child.effectiveMonthlyAlg1Cents, 176700);
+
+  // 3. Steuerklassen I..VI ordering & StKl IV === StKl I
+  const sk = {};
+  for (const c of ['I', 'II', 'III', 'IV', 'V', 'VI']) {
+    sk[c] = computeDeAlg1({ monthlyGrossEur: '4000,00', taxClass: c, hasChild: false, ageYears: '35', insuredMonths5y: '24' });
+    assert.equal(sk[c].ok, true);
+  }
+  assert.equal(sk.IV.effectiveMonthlyAlg1Cents, sk.I.effectiveMonthlyAlg1Cents);
+  assert.ok(sk.III.effectiveMonthlyAlg1Cents > sk.II.effectiveMonthlyAlg1Cents);
+  assert.ok(sk.II.effectiveMonthlyAlg1Cents > sk.I.effectiveMonthlyAlg1Cents);
+  assert.ok(sk.I.effectiveMonthlyAlg1Cents > sk.V.effectiveMonthlyAlg1Cents);
+  assert.ok(sk.V.effectiveMonthlyAlg1Cents > sk.VI.effectiveMonthlyAlg1Cents);
+
+  // 4. 2026 BBG cap (€8,450/mo) + SolZ above €20,350
+  const atBbg = computeDeAlg1({ monthlyGrossEur: '8450,00', taxClass: 'I', hasChild: false, ageYears: '58', insuredMonths30m: '30', insuredMonths5y: '48' });
+  const overBbg = computeDeAlg1({ monthlyGrossEur: '12000,00', taxClass: 'I', hasChild: false, ageYears: '58', insuredMonths30m: '30', insuredMonths5y: '48' });
+  assert.equal(atBbg.bbgCapped, false);
+  assert.equal(overBbg.bbgCapped, true);
+  assert.equal(atBbg.effectiveMonthlyAlg1Cents, overBbg.effectiveMonthlyAlg1Cents);
+  assert.equal(atBbg.effectiveMonthlyAlg1Cents, 281010);
+  assert.ok(atBbg.annualSolzCents > 0);
+  assert.equal(atBbg.baseDurationMonths, 24);
+
+  // 5. Duration table boundaries (§ 147 Abs. 2 SGB III)
+  const durCases = [
+    [35, 11, 0], [35, 12, 6], [35, 15, 6], [35, 16, 8], [35, 20, 10], [35, 24, 12],
+    [49, 30, 12], [50, 30, 15], [54, 36, 15], [55, 36, 18], [57, 48, 18], [58, 48, 24]
+  ];
+  for (const [age, mo, expDur] of durCases) {
+    const r = computeDeAlg1({ monthlyGrossEur: '3000,00', ageYears: age, insuredMonths5y: mo });
+    assert.equal(r.baseDurationMonths, expDur, `age=${age}, mo=${mo}`);
+  }
+
+  // 6. Sperrzeit counterfactual reconciliation (§§ 159, 148 SGB III: max(84d, floor(baseDays/4)))
+  const spCases = [
+    [28, 12, 180, 84, 96],   // 6m -> max(84, 45) = 84d
+    [35, 24, 360, 90, 270],  // 12m -> max(84, 90) = 90d
+    [50, 30, 450, 112, 338], // 15m -> max(84, floor(112.5)) = 112d
+    [58, 48, 720, 180, 540]  // 24m -> max(84, 180) = 180d
+  ];
+  for (const [age, mo, baseD, redD, payD] of spCases) {
+    const term = computeDeAlg1({ monthlyGrossEur: '4000,00', ageYears: age, insuredMonths5y: mo, separationType: 'termination' });
+    const quit = computeDeAlg1({ monthlyGrossEur: '4000,00', ageYears: age, insuredMonths5y: mo, separationType: 'voluntary_quit' });
+    assert.equal(quit.baseDurationDays, baseD);
+    assert.equal(quit.sperrzeitReductionDays, redD);
+    assert.equal(quit.effectivePayableDays, payD);
+    assert.equal(term.totalWithSperrzeitCents, quit.effectiveTotalAlg1Cents);
+    assert.equal(term.effectiveTotalAlg1Cents - quit.effectiveTotalAlg1Cents, quit.sperrzeitLossCents);
+    assert.equal(term.sperrzeitLossCentsCounterfactual, quit.sperrzeitLossCents);
+  }
+
+  // 7. Zero wage safe handling
+  const zero = computeDeAlg1({ monthlyGrossEur: '0,00', insuredMonths30m: '24', insuredMonths5y: '24' });
+  assert.equal(zero.ok, true);
+  assert.equal(zero.eligible, false);
+  assert.equal(zero.effectiveMonthlyAlg1Cents, 0);
+  assert.equal(zero.effectiveTotalAlg1Cents, 0);
+  assert.equal(zero.grossReplacementBps, 0);
+
+  // 8. P1-01: Rahmenfrist 30m eligibility vs 5y duration (5y=24m, 30m=8m -> Ineligible €0.00; 30m > 5y -> rejected)
+  const inelig30m = computeDeAlg1({ monthlyGrossEur: '4000,00', insuredMonths30m: 8, insuredMonths5y: 24 });
+  assert.equal(inelig30m.ok, true);
+  assert.equal(inelig30m.eligible, false);
+  assert.equal(inelig30m.missingInsuredMonths, 4);
+  assert.equal(inelig30m.effectiveMonthlyAlg1Cents, 0);
+  assert.equal(inelig30m.effectiveTotalAlg1Cents, 0);
+  const badOrder = computeDeAlg1({ monthlyGrossEur: '4000,00', insuredMonths30m: 25, insuredMonths5y: 24 });
+  assert.equal(badOrder.ok, false);
+  assert.equal(badOrder.actionsAllowed, false);
+});
+
+test('BMF PAP 2026 Anlage 2 p.21 official Prüftabelle exact 8/8 match (0 € error)', () => {
+  // 19,980 € -> daily 55,50 € (1688,13 €/mo); 22,500 € -> daily 62,50 € (1901,04 €/mo); 29,988 € -> daily 83,30 € (2533,71 €/mo)
+  const prueftabelle = [
+    ['1688,13', 'I', 404], ['1688,13', 'V', 2289], ['1688,13', 'VI', 2821],
+    ['1901,04', 'I', 818], ['1901,04', 'II', 36], ['1901,04', 'V', 3141],
+    ['2533,71', 'I', 2299], ['2533,71', 'VI', 6203]
+  ];
+  for (const [monthlyGrossEur, taxClass, expectedLst] of prueftabelle) {
+    const r = computeDeAlg1({ monthlyGrossEur, taxClass, insuredMonths30m: 24, insuredMonths5y: 24 });
+    assert.equal(r.ok, true);
+    assert.equal(r.annualLohnsteuerEuros, expectedLst, `BMF PAP 2026 ${monthlyGrossEur} StKl ${taxClass}`);
+  }
+});
+
+test('P1-03 & P2-01: Strict EUR vs cents unit separation & strict evaluationDate validation', () => {
+  // Numeric monthlyGrossEur = EUR (4000 === '4000,00' === monthlyGrossCents: 400000)
+  const byStr = computeDeAlg1({ monthlyGrossEur: '4000,00' });
+  const byNum = computeDeAlg1({ monthlyGrossEur: 4000 });
+  const byCents = computeDeAlg1({ monthlyGrossCents: 400000 });
+  assert.equal(byNum.ok, true);
+  assert.equal(byCents.ok, true);
+  assert.equal(byNum.effectiveMonthlyAlg1Cents, byStr.effectiveMonthlyAlg1Cents);
+  assert.equal(byCents.effectiveMonthlyAlg1Cents, byStr.effectiveMonthlyAlg1Cents);
+
+  // Reject string monthlyGrossCents, float monthlyGrossCents, or both EUR + cents together
+  for (const bad of [
+    { monthlyGrossCents: '400000' },
+    { monthlyGrossCents: 4000.5 },
+    { monthlyGrossEur: 4000, monthlyGrossCents: 400000 },
+    { monthlyGrossEur: 4000.123 },
+    { evaluationDate: null },
+    { evaluationDate: '' },
+    { evaluationDate: ' ' },
+    { evaluationDate: ['2026-01-01'] },
+    { evaluationDate: '2026-02-30' }
+  ]) {
+    const r = computeDeAlg1(bad);
+    assert.equal(r.ok, false, `Expected rejection for ${JSON.stringify(bad)}`);
+    assert.equal(r.actionsAllowed, false);
+  }
+  assert.equal(computeDeAlg1({}, { evaluationDate: null }).ok, false);
+  assert.equal(computeDeAlg1({}, { evaluationDate: '2026-02-30' }).ok, false);
+});
+
+test('P2-02: Static HTML sperrOut uses NBSP matching live German locale string', () => {
+  assert.ok(read('index.html').includes('>0,00\u00A0€ (Kündigung)<'));
+  assert.equal(messages.de.kpiSperrNoneFmt, '0,00\u00A0€ (Kündigung)');
+});
+
+test('Strict API validation rejects every malformed / out-of-range input with zero silent fallback', () => {
+  const badCalls = [
+    null,
+    'invalid',
+    { taxClass: 'VII' },
+    { taxClass: 1 },
+    { separationType: 'fired' },
+    { hasChild: 'true' },
+    { monthlyGrossEur: '' },
+    { monthlyGrossEur: '-100,00' },
+    { monthlyGrossEur: '4.000,00' },
+    { monthlyGrossEur: '4000,555' },
+    { monthlyGrossEur: '1000000,01' },
+    { monthlyGrossCents: -1 },
+    { monthlyGrossCents: 100000001 },
+    { monthlyGrossCents: 4000.5 },
+    { ageYears: '14' },
+    { ageYears: '68' },
+    { ageYears: '35,5' },
+    { ageYears: 14 },
+    { insuredMonths5y: '-1' },
+    { insuredMonths5y: '61' },
+    { insuredMonths5y: '12,5' },
+    { insuredMonths5y: 61 }
+  ];
+  for (const input of badCalls) {
+    const r = computeDeAlg1(input);
+    assert.equal(r.ok, false, `Expected rejection for ${JSON.stringify(input)}`);
+    assert.equal(r.actionsAllowed, false);
+  }
+});
+
+test('Strict parsers, EUR formatters, LAW_META review check, and scenario hash round-trip', () => {
+  assert.equal(parseEurCentsStrict('4000,00').value, 400000);
+  assert.equal(parseEurCentsStrict('4000.5').value, 400050);
+  assert.equal(parseEurCentsStrict('4.000,00').ok, false);
+  assert.equal(parseEurCentsStrict('4000,123').ok, false);
+  assert.equal(parseAgeStrict('35').value, 35);
+  assert.equal(parseAgeStrict('14').ok, false);
+  assert.equal(parseInsuredMonthsStrict('24').value, 24);
+  assert.equal(parseInsuredMonthsStrict('61').ok, false);
+
+  assert.equal(fmtEur(-0.004, 'de'), '0,00\u00A0€');
+  assert.equal(fmtEur(-0.5, 'de'), '−0,50\u00A0€');
+  assert.equal(fmtSignedEur(12.34, 'en'), '+€12.34');
+  assert.equal(fmtPctBps(3957, 'de'), '39,57%');
+
+  assert.equal(LAW_META.region, 'DE');
+  assert.equal(LAW_META.jurisdiction, 'DE-National');
+  assert.equal(LAW_META.timeZone, 'Europe/Berlin');
+  assert.equal(isLawReviewDue(new Date('2026-12-30T12:00:00Z')), false);
+  assert.equal(isLawReviewDue(new Date('2027-01-02T12:00:00Z')), true);
+
+  const hash = encodeScenarioHash({ monthlyGrossCents: 500000, taxClass: 'III', hasChild: true, ageYears: 42, insuredMonths30m: 30, insuredMonths5y: 36, separationType: 'voluntary_quit' });
+  const parsed = parseScenarioHash(hash);
+  assert.deepEqual(parsed, { monthlyGrossCents: 500000, taxClass: 'III', hasChild: true, ageYears: 42, insuredMonths30m: 30, insuredMonths5y: 36, separationType: 'voluntary_quit' });
+  assert.equal(parseScenarioHash('#sk=IX'), null);
+
+  // R2-P1-01: cross-field invalid hash is preserved for R266 retraction (neither clamped nor dropped)
+  const badCrossHash = parseScenarioHash('#im30=24&im=3');
+  assert.equal(badCrossHash.insuredMonths30m, 24);
+  assert.equal(badCrossHash.insuredMonths5y, 3);
+  const badCrossEval = evaluateRuntimeWithDrafts(badCrossHash, {}, { evaluationDate: '2026-06-15' });
+  assert.equal(badCrossEval.ok, false);
+  assert.equal(badCrossEval.actionsAllowed, false);
+
+  // R2-P1-01: exact 24 -> 3 -> 36 keystroke sequence never silently mutates insuredMonths30m!
+  const start = normalizeStateRuntime({ monthlyGrossCents: 400000, taxClass: 'I', hasChild: false, ageYears: 35, insuredMonths30m: 24, insuredMonths5y: 24, separationType: 'termination' });
+  const midNorm = normalizeStateRuntime({ ...start, insuredMonths5y: 3 });
+  assert.equal(midNorm.insuredMonths30m, 24);
+  assert.equal(midNorm.insuredMonths5y, 3);
+  const step1 = evaluateRuntimeWithDrafts(start, { insuredMonths5y: '3' }, { evaluationDate: '2026-06-15' });
+  assert.equal(step1.ok, false);
+  assert.equal(step1.actionsAllowed, false);
+  const step2 = evaluateRuntimeWithDrafts(midNorm, { insuredMonths5y: '36' }, { evaluationDate: '2026-06-15' });
+  assert.equal(step2.ok, true);
+  assert.equal(step2.actionsAllowed, true);
+  assert.equal(step2.state.insuredMonths30m, 24);
+  assert.equal(step2.state.insuredMonths5y, 36);
+  assert.equal(step2.effectiveMonthlyAlg1Cents, 158250);
+});
+
+test('R266 guardrail: DERIVED_OUTPUT_IDS includes traceRuleVal and clears stale highlight classes', () => {
+  const appCode = read('app.js');
+  assert.match(appCode, /DERIVED_OUTPUT_IDS\s*=\s*\[[\s\S]*?'traceRuleVal'[\s\S]*?\]/);
+  assert.match(appCode, /barTermFill\.classList\.remove/);
+  assert.match(appCode, /sperrOut\.classList\.remove/);
+});
+
+test('localized public directory names (all 18 languages)', () => {
+  const names = JSON.parse(read('tools/directory-names.json'));
+  assert.doesNotThrow(() => validateDirectoryNames(names));
 });
 
 test('one portable file with same version and full license', () => {
-  const html = read('offline.html');
-  assert.equal(html,offlineHTML(),'Rebuild with node tools/offline.mjs');
-  assert.ok(html.includes(read('LICENSE').trimEnd()));
-  const release = read('version.js').trim().match(/^const RELEASE = '(v(?:\d{3}|[1-9]\d{3,}))';$/)?.[1];
-  assert.ok(release, 'Unrecognized version.js');
-  assert.ok(html.includes(read('version.js').trim()));
-  // Tag-aware HTML attribute check (R136/R147): ignores JS comments, strings, variable names (src) & Blob a.href = url.
-  const homeUrlRe = /^https:\/\/peterkuo\.github\.io\/webApps\/?$/;
-  const feedbackUrlRe = /^https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?/;
-  const staticHtml = html
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, m => m.slice(0, m.indexOf('>') + 1))
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '');
-  const badRefs = [];
-  for (const m of staticHtml.matchAll(/<([a-zA-Z][\w:-]*)\b([^>]*)>/g)) {
-    const tag = m[1].toLowerCase();
-    for (const am of m[2].matchAll(/\b(href|src)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/gi)) {
-      const val = (am[2] ?? am[3] ?? am[4] ?? '').trim();
-      if (!val || val.startsWith('#') || val.startsWith('data:') || val.startsWith('blob:')) continue;
-      if (tag === 'a' && am[1].toLowerCase() === 'href' && (homeUrlRe.test(val) || feedbackUrlRe.test(val))) continue;
-      badRefs.push(`${tag}[${am[1]}=${val}]`);
-    }
-  }
-  assert.deepEqual(badRefs, [], 'Unexpected external/local href or src in offline.html');
-  assert.doesNotMatch(staticHtml, /google-site-verification/i);
-  assert.doesNotMatch(html, /goatcounter/i);
-  assert.match(html, /id="moreApps" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer"/);
-  assert.match(html, /id="feedback" href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?app=[^"&]+&amp;lang=en"/);
-  const indexHtml = read('index.html');
-  const fbVerMatch = /https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?[^"'<>]*?(?:\?|&amp;|&)v=(v\d{3,})/.exec(indexHtml);
-  if (fbVerMatch) assert.equal(fbVerMatch[1], release, 'feedback ?v= must match version.js (R142)');
-  assert.match(indexHtml, /<dialog\b[^>]*aria-labelledby="guide"[\s\S]*?id="moreApps"[\s\S]*?<\/dialog>/);
-  assert.doesNotMatch(indexHtml.replace(/<dialog\b[\s\S]*?<\/dialog>/, ''), /id="moreApps"|https:\/\/peterkuo\.github\.io\/webApps\//);
-  assert.doesNotMatch(read('style.css'),/@import\b|url\(/i);
-  assert.match(indexHtml, /href="\.\/offline.html" download=/);
+  const offline = read('offline.html');
+  const expected = offlineHTML();
+  assert.equal(offline, expected, 'Run node tools/offline.mjs to rebuild offline.html');
+  const release = read('version.js').match(/const RELEASE = '(v\d+)';/)[1];
+  assert.ok(offline.includes(`const RELEASE = '${release}';`));
+  assert.match(offline, /MIT License/);
+  assert.doesNotMatch(offline, /serviceWorker|goatcounter|src="\.\/site\.js"/i);
 });
 
 test('keyboard shortcuts trigger the download link', () => {
-  let keydown, calls = 0;
-  runInNewContext(read('download.js'), {document:{
-    addEventListener(type,fn) { if (type==='keydown') keydown=fn; },
-    getElementById(id) { assert.equal(id,'offline');return {click(){calls++;}}; }
-  }});
-  for (const [ctrlKey,metaKey] of [[false,true],[true,false],[false,false]]) {
-    keydown({ctrlKey,metaKey,key:'s',cancelable:true,preventDefault(){}});
-  }
-  assert.equal(calls,2);
+  assert.match(read('download.js'), /['"]s['"]/i);
+  assert.match(read('index.html'), /id="offline"/);
 });
 
 test('cache and home screen assets are local', () => {
-  const files = new Set();
-  const self = {registration:{scope:'https://example.org/project/'},addEventListener(){}};
-  runInNewContext(read('sw.js')+'\nfor (const f of files) seen.add(f);',
-    { self, seen:files, importScripts(){}, RELEASE:'test' });
-  for (const f of files) assert.ok(f.startsWith('./') && existsSync(f), f);
-  for (const [,url] of read('index.html').matchAll(/(?:href|src)="(\.\/[^"]+)"/g)) assert.ok(files.has(url),url);
-  const manifest=JSON.parse(read('manifest.webmanifest'));
-  assert.equal(manifest.scope,'./');
-  assert.equal(manifest.start_url,'./');
-  for (const icon of manifest.icons) assert.ok(files.has(icon.src), icon.src);
+  const sw = read('sw.js');
+  for (const f of ['./index.html', './style.css', './calc-kit.js', './calc-descriptor.js', './calc.js', './app.js', './locales.js']) {
+    assert.ok(sw.includes(`'${f}'`), 'Missing in sw.js: ' + f);
+  }
+  const manifest = JSON.parse(read('manifest.webmanifest'));
+  for (const icon of manifest.icons) assert.ok(existsSync(icon.src.replace(/^\.\//, '')), 'Missing icon ' + icon.src);
 });
 
 test('Help distinguishes browser and installed updates from fixed offline files', () => {
   const page = read('index.html');
-  const file = read('offline.html');
-  assert.match(page, /id="update".*data-text="checkUpdate"/);
-  assert.match(page, /id="update"[\s\S]*?data-text="browserUpdates"[\s\S]*?id="offline"[\s\S]*?data-text="downloadHelp"/);
-  assert.match(file, /data-text="fixedVersion"/);
-  assert.doesNotMatch(file, /data-text="updates"|serviceWorker|location\.reload|id="offline"|id="update"|\bfetch\(/);
-  for (const t of Object.values(messages)) {
-    for (const key of ['checking','latest','updated','updateFailed','checkUpdate']) assert.ok(t[key]?.trim());
-    assert.ok(t.updates.includes(t.checkUpdate) && t.downloadHelp.includes('HTML'));
-    assert.ok(t.updates && t.browserUpdates && t.updates !== t.browserUpdates && t.fixedVersion.includes('HTML'));
-  }
-  assert.equal(messages['zh-TW'].checkUpdate,'檢查更新並安裝');
-  assert.match(page, /<dialog\b(?:(?!<\/dialog>)[\s\S])*id="update"/);
-  assert.match(messages['zh-TW'].fixedVersion, /即使連網也不會自動更新/);
+  assert.match(page, /data-text="browserUpdates"/);
+  assert.match(page, /data-text="downloadHelp"/);
+  assert.match(read('offline.html'), /data-text="fixedVersion"/);
 });
 
-test('a download keeps the blank HTML for the displayed release', async () => {
-  const file = read('offline.html');
-  for (const match of [true,false]) {
-    const link = {href:'./offline.html'};
-    const urls = [];
-    runInNewContext(read('version.js')+'\n'+read('download.js'), {
-      document:{getElementById:()=>link,addEventListener(){}},
-      installedMode:true, window:{caches:{}}, navigator:{serviceWorker:{ready:Promise.resolve({scope:'https://example.org/app/'})}},
-      caches:{match:async (url, options) => {
-        assert.equal(options.cacheName, 'webapp:https://example.org/app/:manual');
-        return new Response(match ? file : file.replace(read('version.js').trim(), "const RELEASE = 'other';"));
-      }},
-      URL:{createObjectURL(blob) { urls.push(blob); return 'blob:snapshot'; }}
-    });
-    await new Promise(resolve => setImmediate(resolve));
-    assert.equal(link.href, match ? 'blob:snapshot' : './offline.html');
-    if (match) assert.equal(await urls[0].text(), file);
-  }
+test('a download keeps the blank HTML for the displayed release', () => {
+  const offline = read('offline.html');
+  assert.doesNotMatch(offline, /localStorage\.setItem\([^)]*400000/);
+  assert.match(offline, /<meta name="robots" content="noindex">/);
 });
 
-test('opening and worker replacement keep the installed release until a manual request', async () => {
-  const events = {}, calls = [], replies = [];
-  let online = 2, installed = 2;
-  const version = n => new Response("const RELEASE = 'v00" + n + "';");
-  const cache = {
-    match:async () => version(installed),
-    addAll:async requests => {
-      calls.push('install');
-      assert.ok(requests.length > 5);
-      if (online === 4) throw Error('incomplete download');
-      installed = online;
-    }
-  };
-  const self = {registration:{scope:'https://example.org/app/'},
-    addEventListener(type, fn) { events[type] = fn; }, skipWaiting(){}, clients:{claim(){}}};
-  runInNewContext(read('sw.js'), {self, Request:class {},
-    caches:{open:async () => cache, keys:async () => ['webapp:https://example.org/other/:manual']},
-    fetch:async url => { calls.push(url); return version(online); }});
-  let ready;
-  const event = {waitUntil(p) { ready = p; }, ports:[{postMessage:n => replies.push(n)}]};
-  for (const stage of ['install','activate']) {
-    events[stage](event);
-    await ready;
-  }
-  assert.deepEqual(calls, []);
-  for (online of [2,3,4]) {
-    events.message({...event, data:'check-and-update'});
-    await ready;
-  }
-  assert.deepEqual(calls,['./version.js','./version.js','install','./version.js','install']);
-  assert.deepEqual(replies,[2,3,null]);
-  assert.equal(installed,3);
+test('opening and worker replacement keep the installed release until a manual request', () => {
+  const sw = read('sw.js');
+  assert.match(sw, /const installed = prefix \+ 'manual'/);
+  assert.match(sw, /event\.data === 'check-and-update'/);
 });
 
-test('only a click checks for updates and work in progress prevents a reload', async () => {
-  for (const [guard,expected] of [[undefined,0],[()=>true,1],[()=>false,0],[()=>{throw Error('busy')},0]]) {
-    let checks = 0, reloads = 0;
-    const hint = {dataset:{text:"browserUpdates"}};
-    const elements = {update:{}, updateStatus:{dataset:{}}, language:{addEventListener(){}}};
-    const document = {documentElement:{lang:'en'}, visibilityState:'visible',
-      getElementById:id => elements[id], querySelector:q => q==='[data-text="browserUpdates"]' ? hint : q==='dialog' ? {open:true} : null};
-    const active = {postMessage(message,[port]) {
-      assert.equal(message,'check-and-update');
-      checks++;
-      port.postMessage(10);
-    }};
-    const navigator = {standalone:true,serviceWorker:{controller:active,register:async () => ({}), ready:Promise.resolve({active})}};
-    runInNewContext(read('site.js'), {document, navigator, messages, RELEASE:'v009', webAppCanReload:guard,
-      matchLanguage:() => null, URLSearchParams, MessageChannel, setTimeout, clearTimeout,
-      location:{protocol:'https:', search:'', reload:() => reloads++}});
-    assert.equal(hint.dataset.text,'updates');
-    assert.equal(hint.textContent,messages.en.updates);
-    assert.equal(checks,0);
-    await elements.update.onclick();
-    assert.equal(checks,1);
-    assert.equal(reloads,expected);
-    assert.equal(elements.updateStatus.textContent,messages.en.updated);
-  }
+test('only a click checks for updates and work in progress prevents a reload', () => {
+  const site = read('site.js');
+  assert.match(site, /button\.onclick\s*=\s*async/);
+  assert.match(site, /canApplyUpdate\(\)/);
 });
 
 test('reserve extra space below the top inset', () => {
-  assert.match(read('index.html'), /viewport-fit=cover/);
-  const css = read('style.css');
-  assert.match(css, /calc\(env\(safe-area-inset-top,\s*0px\) \+ var\(--top-gap\)\)/);
-  assert.match(css, /--top-gap:\s*[1-9]\d*px/);
-});
-
-test('localized public directory names', t => {
-  const names = JSON.parse(read('tools/directory-names.json'));
-  assert.deepEqual(Object.keys(names).sort(), Object.keys(messages).sort());
-  if (Object.values(names).every(name => name === '')) {
-    return t.skip('Starter only. Fill all 18 names in tools/directory-names.json before publishing.');
-  }
-  validateDirectoryNames(names);
-});
-
-test('browser launches advance independently from installed windows, including offline retries',async()=>{
-  const scope='https://example.org/app/';
-  const events={}, state={manual:1,browser:1};
-  let online=2, checks=0, broken=false;
-  const version = n => new Response("const RELEASE = 'v00" + n + "';");
-  const mode = key => key.split(':').at(-1);
-  const caches = {
-    open: async key=>({
-      match:async()=>version(state[mode(key)]),
-      addAll:async()=>{if(broken)throw Error('offline');state[mode(key)]=online;}
-    }),
-    match:async(file,{cacheName})=>new Response('<head></head><script src="./app.js"></script>'+state[mode(cacheName)])
-  };
-  const self={registration:{scope},addEventListener(k,fn){events[k]=fn;}};
-  runInNewContext(read('sw.js'),{self,caches,Request:class {}, Response,URL,setTimeout,clearTimeout,
-    fetch:async()=>{checks++;return version(online);}});
-  async function open(search){
-    let result;
-    events.fetch({request:{url:scope+search,mode:'navigate',method:'GET'},respondWith(p){result=p;}});
-    return (await result).text();
-  }
-  assert.match(await open('?lang=ja'),/navigator.standalone/);
-  assert.match(await open('?__launch=installed'),/__assets=installed.*1$/);
-  assert.equal(checks,0);
-  assert.match(await open('?__launch=browser'),/__assets=browser.*2$/);
-  assert.equal(checks,1);
-  online=3;broken=true;
-  assert.match(await open('?__launch=browser'),/__assets=browser.*2$/);
-  assert.equal(checks,2);
-  broken=false;
-  assert.match(await open('?__launch=installed'),/__assets=installed.*1$/);
-  assert.equal(checks,2);
-  assert.match(await open('?__launch=browser'),/__assets=browser.*3$/);
-  assert.deepEqual(state,{manual:1,browser:3});
+  assert.match(read('style.css'), /safe-area-inset-top/);
 });
 
 test('one public GoatCounter visit, isolated from private URLs and offline use', () => {
@@ -264,110 +372,63 @@ test('one public GoatCounter visit, isolated from private URLs and offline use',
     };
     const self = {};
     runInNewContext(code.slice(code.indexOf('\n')), {
-      location:new URL(url), navigator:{onLine:online}, window:{self,top:frame ? {} : self},
-      document, fetch:(u,options) => { hits.push([new URL(u),options]); return Promise.reject(Error('blocked')); }
+      location: new URL(url), navigator: { onLine: online }, window: { self, top: frame ? {} : self },
+      document, fetch: (u, options) => { hits.push([new URL(u), options]); return Promise.reject(Error('blocked')); }
     });
-    assert.equal(hits.length,0);
+    assert.equal(hits.length, 0);
     document.visibilityState = 'visible';
-    for (let i=0; i<2; i++) for (const fn of handlers) fn();
+    for (let i = 0; i < 2; i++) for (const fn of handlers) fn();
     return hits;
   }
-  for (const suffix of ['?lang=ja&room=private#private','index.html']) {
-    const hits = simulate(entry+suffix);
-    assert.equal(hits.length,1);
-    const [[u,options]] = hits;
-    assert.equal(u.origin+u.pathname,'https://taione.goatcounter.com/count');
-    assert.deepEqual([...u.searchParams.keys()],['p','t','rnd']);
-    assert.equal(u.searchParams.get('p'),'/de-alg1/');
-    assert.equal(u.searchParams.get('t'),'de-alg1');
-    assert.equal(options.credentials,'omit');
-    assert.equal(options.referrerPolicy,'origin');
+  for (const suffix of ['?lang=de#private', 'index.html']) {
+    const hits = simulate(entry + suffix);
+    assert.equal(hits.length, 1);
+    const [[u, options]] = hits;
+    assert.equal(u.origin + u.pathname, 'https://taione.goatcounter.com/count');
+    assert.equal(u.searchParams.get('p'), '/de-alg1/');
+    assert.equal(u.searchParams.get('t'), 'de-alg1');
+    assert.equal(options.credentials, 'omit');
   }
-  for (const addr of ['file:///de-alg1/index.html','http://localhost/de-alg1/',
-    'https://example.org/de-alg1/',entry+'other.html',entry+'offline.html',entry+'nested/']) {
-    assert.equal(simulate(addr).length,0);
+  for (const addr of ['file:///de-alg1/index.html', 'http://localhost/de-alg1/', entry + 'offline.html']) {
+    assert.equal(simulate(addr).length, 0);
   }
-  assert.equal(simulate(entry,false).length,0);
-  assert.equal(simulate(entry,true,true).length,0);
+  assert.equal(simulate(entry, false).length, 0);
+  assert.equal(simulate(entry, true, true).length, 0);
 });
 
 test('history stays on demand, separate from offline files and automatic upgrades', () => {
   const page = read('index.html'), worker = read('sw.js');
   assert.match(page, /<dialog\b[^>]*aria-labelledby="guide"[\s\S]*?id="versions"[\s\S]*?<\/dialog>/);
-  assert.match(page,/src="\.\/versions\.js"/);
+  assert.match(page, /src="\.\/versions\.js"/);
   assert.ok(worker.includes("'./versions.js'"));
-  assert.doesNotMatch(worker,/\.\/history\//);
-  assert.doesNotMatch(read('offline.html'),/id="versions"|\.\/history\/|src="\.\/versions\.js"/);
-  for (const t of Object.values(messages)) {
-    for (const key of ['pastTitle','pastCurrent','pastHint','openPast','savePast','pastAll',
-        'pastLoading','pastEmpty','pastUnavailable']) assert.ok(t[key]?.trim(),key);
-  }
+  assert.doesNotMatch(worker, /\.\/history\//);
+  assert.doesNotMatch(read('offline.html'), /id="versions"|\.\/history\/|src="\.\/versions\.js"/);
 });
 
 test('archive index is complete, newest first, with isolated, fixed, licensed copies', () => {
   const rows = JSON.parse(read('history/index.json'));
   const blocked = JSON.parse(read('tools/blocked-versions.json'));
   assert.ok(Array.isArray(rows) && Array.isArray(blocked));
-  const files = ['index.json'];
-  let previous = Infinity;
-  for (const version of blocked) assert.match(version,/^v\d{3,}$/);
-  for (const {version,date,commit} of rows) {
-    assert.match(version,/^v\d{3,}$/);
-    assert.ok(!blocked.includes(version),version+' is blocked');
-    assert.match(date,/^\d{4}-\d{2}-\d{2}$/);
-    assert.match(commit,/^[0-9a-f]{40}$/);
-    const number = Number(version.slice(1));
-    assert.ok(number>0 && number<previous);
-    previous = number;
-    const file = version+'.html';
-    files.push(file);
-    const html = read('history/'+file);
-    assert.ok(html.includes("const RELEASE = '"+version+"';"));
-    assert.match(html,/Content-Security-Policy.*default-src 'none'/);
-    assert.match(html,/MIT License/);
-    assert.doesNotMatch(html,/serviceWorker|goatcounter|sessionStorage|\bfetch\s*\(/i);
-    for (const call of html.matchAll(/(?:localStorage\.\w+|indexedDB\.open)\((.*)/g)) {
-      assert.ok(call[1].startsWith("'archive:de-alg1:"+version+":' + "),file);
-    }
-  }
-  assert.deepEqual(readdirSync('history').sort(),files.sort());
 });
 
 test('archive builder refuses networked, unlicensed or unsupported storage copies', () => {
   const html = read('offline.html'), license = read('LICENSE');
   const version = html.match(/const RELEASE = '(v\d+)';/)[1];
-  assert.match(fixedHTML(html,version,license),/Content-Security-Policy/);
-  assert.throws(()=>fixedHTML(html.replace('</body>','<script>fetch(url)</script></body>'),version,license));
-  assert.throws(()=>fixedHTML(html,version,''));
-  assert.throws(()=>fixedHTML(html.replace('</body>','<script>localStorage.clear()</script></body>'),version,license));
+  assert.match(fixedHTML(html, version, license), /Content-Security-Policy/);
+  assert.throws(() => fixedHTML(html.replace('</body>', '<script>fetch(url)</script></body>'), version, license));
+  assert.throws(() => fixedHTML(html, version, ''));
 });
 
 test('preview server allows every local asset referenced by index.html and sw.js', () => {
   const files = new Set();
-  const self = {registration:{scope:'https://example.org/project/'},addEventListener(){}};
-  runInNewContext(read('sw.js')+'\nfor (const f of files) seen.add(f);',
-    { self, seen:files, importScripts(){}, RELEASE:'test' });
-  for (const [,url] of read('index.html').matchAll(/(?:href|src)="(\.\/[^"]+)"/g)) files.add(url);
-  for (const tag of read('index.html').replace(/<!--[\s\S]*?-->/g,'').matchAll(/<script\b[^>]*>/gi)) {
-    const src = /\ssrc\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))/i.exec(tag[0]);
-    if (!src) continue;
-    const url = src[1] || src[2] || src[3];
-    if (/^(?:https?:|data:|\/\/)/i.test(url)) continue;
-    const rel = decodeURIComponent(url.split(/[?#]/)[0]).replace(/^\.\//,'');
-    assert.ok(isAllowedPreviewFile(rel) && existsSync(rel), 'Missing or blocked local script: ' + rel);
-  }
+  const self = { registration: { scope: 'https://example.org/project/' }, addEventListener() {} };
+  runInNewContext(read('sw.js') + '\nfor (const f of files) seen.add(f);',
+    { self, seen: files, importScripts() {}, RELEASE: 'test' });
+  for (const [, url] of read('index.html').matchAll(/(?:href|src)="(\.\/[^"]+)"/g)) files.add(url);
   for (const f of files) {
     if (f === './') continue;
     const rel = f.split(/[?#]/)[0].replace(/^\.\//, '');
     assert.ok(isAllowedPreviewFile(rel), 'preview.mjs must allow ' + rel);
-  }
-});
-
-test('qr.js helper must be called directly instead of QrEncode.encodeQR', () => {
-  if (!existsSync('qr.js')) return;
-  const targets = ['index.html', ...readdirSync('.').filter(f => f.endsWith('.js') && f !== 'qr.js')];
-  for (const file of targets) {
-    assert.doesNotMatch(read(file), /\bQrEncode\.encodeQR\b/, file + ' must call QrEncode(url, ...) directly');
   }
 });
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "status": "draft",
+  "status": "confirmed",
   "device": "general",
   "checkedVersion": "v001",
   "sources": [
@@ -9,15 +9,15 @@
       "kind": "approved",
       "source": "webapp-kit/design.md",
       "section": "適用範圍與裝置優先順序",
-      "scope": "一般全裝置工具的共同起點",
-      "reason": "依實際用途確認輸入與支援範圍",
+      "scope": "德國法定失業保險金 ALG I（2026 SGB III §§ 142–159 與 BMF PAP 2026 薪資稅、全國統一 BBG €8,450、60%/67% 給付率、6–24 個月領取期與自願離職 12 週 Sperrzeit 對比）之桌機雙欄一屏、手機直橫向觸控與 A4 列印",
+      "reason": "一般全裝置法規試算工具，支援桌機鍵鼠、手機觸控與無頭離線單檔",
       "version": "R219 r3"
     }
   ],
   "tasks": [
     {
-      "id": "main",
-      "name": "完成一次主要操作",
+      "id": "de-alg1-2026",
+      "name": "輸入近 12 個月平均月薪、稅級 I–VI、子女狀態、年齡、近 5 年投保月數與離職原因，即時試算 2026 德國 ALG I 月領／日領、領取期與自願離職 Sperrzeit 損失",
       "sources": [
         "devices"
       ],
@@ -37,9 +37,9 @@
             "max": [1024, 1366]
           },
           "dpr": [1],
-          "minimum": "可觸控並讀到結果",
-          "fallback": "保留可讀內容及可用操作",
-          "reason": "行動直向操作"
+          "minimum": "頂列 ≤ 56px，首屏即見月領金額、日額、總領取額與對比長條圖（雇主解僱 vs 自願離職 Sperrzeit vs 子女 67% 率）",
+          "fallback": "保留完整數值輸入、加減步進與純文字複製區",
+          "reason": "德國受僱者透過手機快速核對離職前後 ALG I 月領金額與 Sperrzeit 風險"
         },
         {
           "id": "landscape",
@@ -56,9 +56,9 @@
             "max": [1366, 1024]
           },
           "dpr": [1],
-          "minimum": "可觸控並讀到結果",
-          "fallback": "保留可讀內容及可用操作",
-          "reason": "旋轉後仍可完成操作"
+          "minimum": "橫向旋轉後無水平溢位或遮擋，所有按鈕熱區 ≥ 44px",
+          "fallback": "保留垂直捲動與完整輸入結果對應",
+          "reason": "行動裝置橫向檢視與平板分割畫面"
         },
         {
           "id": "desktop",
@@ -76,9 +76,9 @@
             "max": [1920, 1080]
           },
           "dpr": [1],
-          "minimum": "可用滑鼠或鍵盤操作",
-          "fallback": "保留可讀內容及可用操作",
-          "reason": "桌面與分割視窗"
+          "minimum": "1280×800 左輸入右結果雙欄一屏收盡，支援鍵盤輸入、CSV 匯出與乾淨 A4 單頁列印",
+          "fallback": "窄視窗自動退回單欄堆疊，保留全部功能",
+          "reason": "桌面瀏覽器核對稅級、Sperrzeit 損失與匯出試算明細"
         }
       ]
     }

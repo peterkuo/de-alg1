@@ -1,5 +1,5 @@
 {
-  "version": "1.0.1",
+  "version": "2.0.0",
   "sourceVersion": "calculator-kit-1.1.0",
   "shared": [
     "calc-kit.js",
@@ -50,9 +50,9 @@
       "basis": "DE-ALG1-BOUNDARY-30M-CLIFF: Qualifying period (§§ 142, 143 SGB III) steps from 0 months at 11m/30m to full 5y entitlement (12m) at 12m/30m",
       "regional": true
     },
-    "bbgCap2026Boundary": {
+    "bbgCap2027Boundary": {
       "kind": "boundary",
-      "basis": "DE-ALG1-BOUNDARY-BBG-2026: 2026 nationwide BBG (€8,450/mo) caps monthly ALG I at €8,450.00",
+      "basis": "DE-ALG1-BOUNDARY-BBG-2027: 2027 nationwide BBG (€8,850/mo, BGBl. 2026 I Nr. 387) caps monthly ALG I at €8,850.00",
       "regional": true
     },
     "age50DurationBoundary": {

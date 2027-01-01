@@ -4,7 +4,7 @@
   const descriptor = Object.freeze({
   "schemaVersion": "1.0.0",
   "id": "de-alg1",
-  "revision": "1.0.1",
+  "revision": "2.0.0",
   "mode": "production",
   "templates": [
     "A",
@@ -15,27 +15,28 @@
   "LAW_META": {
     "region": "DE",
     "jurisdiction": "DE-National",
-    "taxYear": 2026,
-    "effectiveFrom": "2026-01-01",
-    "effectiveTo": "2026-12-31",
-    "reviewDue": "2027-01-01",
-    "authority": "Bundesagentur für Arbeit (BA) & Bundesministerium der Finanzen (BMF) — SGB III §§ 142–159 & BMF PAP 2026 Anlage 2 (§ 32a EStG)",
+    "taxYear": 2027,
+    "effectiveFrom": "2027-01-01",
+    "effectiveTo": "2027-12-31",
+    "reviewDue": "2028-01-01",
+    "authority": "Bundesagentur für Arbeit (BA) & Bundesministerium der Finanzen (BMF) — SGB III §§ 136, 142–159, SV-Rechengrößenverordnung 2027 (BGBl. 2026 I Nr. 387) & BMF PAP 2026 Anlage 2 (Übergangsregelung BMF-Schreiben 04.12.2026)",
     "officialUrl": "https://www.arbeitsagentur.de/arbeitslos-arbeit-finden/arbeitslosengeld/finanzielle-hilfen/arbeitslosengeld-anspruch-hoehe-dauer",
-    "checkedAt": "2026-12-30",
+    "checkedAt": "2027-01-01",
     "timeZone": "Europe/Berlin",
     "sources": [
-      "Sozialversicherungsrechengrößen-Verordnung 2026 (BMAS): Einheitliche bundesweite Beitragsbemessungsgrenze (BBG) in der Arbeitslosen- und Rentenversicherung €8.450,00/Monat (€101.400,00/Jahr); BBG Kranken- und Pflegeversicherung €5.812,50/Monat (€69.750,00/Jahr); durchschnittlicher GKV-Zusatzbeitrag 2026: 2,9 %",
-      "BMF Programmablaufplan (PAP) 2026 Anlage 2 (BMF-Schreiben vom 12.11.2025, § 32a EStG 2026): €36-Jahreslohnstufen-Obergrenze, Grundfreibetrag €12.348 (Splitting €24.696), Tarifzonen bis €17.799 / €69.878 / €277.825, Solidaritätszuschlag-Freigrenze €20.350 (StKl III €40.700), ANP €1.230, SAP €36, EFA (StKl II) €4.260, Vorsorgepauschale 2026 (RV 9,3 %, KV 8,45 %, PV 1,8 %, ALV 1,3 %, VSPHB €1.900 / StKl III €3.000) — exakt verifiziert gegen BMF PAP 2026 Anlage 2 Prüftabelle (S. 21)",
-      "SGB III §§ 142, 143, 147, 148, 149, 151, 153, 154, 159: Regel-Anwartschaftszeit ≥ 12 Monate in den letzten 30 Monaten (Rahmenfrist); Anspruchsdauer 6–24 Monate nach Alter (<50 / 50 / 55 / 58) & Versicherungsmonaten in den letzten 5 Jahren (12–48); Bemessungsentgelt = gedeckeltes Brutto × 12 / 365; Leistungsentgelt nach 20 % SV-Pauschale, Lohnsteuer & SolZ (ohne Kirchensteuer); Leistungssatz 60 % / 67 %; Monatsbetrag = 30 × Tagessatz; Sperrzeit bei Eigenkündigung 12 Wochen (84 Tage) + Minderung mind. 1/4"
+      "Sozialversicherungs-Rechengrößenverordnung 2027 (BGBl. 2026 I Nr. 387 vom 18.12.2026, BMAS): Bundeseinheitliche BBG Arbeitslosen-/Rentenversicherung 2027 €8.850,00/Monat (€106.200,00/Jahr; 2026: €8.450,00/Monat = €101.400,00/Jahr); BBG KV/PV 2027 €6.375,00/Monat (€76.500,00/Jahr; 2026: €69.750,00/Jahr); Bezugsgröße 2027 €49.560,00/Jahr; durchschnittlicher GKV-Zusatzbeitrag 2026 & 2027: 2,9 % (BMG)",
+      "BMF-Schreiben vom 04.12.2026 (GZ IV C 5 - S 2361/00025/017/034) & BMF PAP 2026 Anlage 2 (12.11.2025, § 32a & § 39b EStG): Übergangsregelung zur Fortgeltung des PAP 2026 ab 01.01.2027 bis zur Verkündung des PAP 2027 (€36-Jahreslohnstufen, Grundfreibetrag €12.348, ANP €1.230, SAP €36, EFA StKl II €4.260, MVSPHB-Höchstbetrag €1.900 in allen Steuerklassen I–V inkl. StKl III, SolZ-Freigrenze €20.350 / StKl III €40.700, UPANTEIL-Abrundung ÷ 360 auf volle Cent)",
+      "SGB III §§ 136, 142, 143, 147, 148, 149, 151, 153, 154, 159 & SGB VI §§ 35, 235: Regel-Anwartschaftszeit ≥ 12 Monate in 30 Monaten (5J-Fenster max. 30M + 30 ältere Monate); Regelaltersgrenze-Ausschluss (§ 136 Abs. 2 SGB III: kein Anspruch ab vollendetem 67. Lebensjahr); Anspruchsdauer 6–24 Monate; 20 % SV-Pauschale; Leistungssatz 60 % / 67 %; Sperrzeit 12 Wochen + mind. 1/4 Minderung"
     ],
     "exclusions": [
       "Unverbindliche lokale Modellrechnung für reguläres Arbeitslosengeld I (SGB III) — ersetzt keinen amtlichen Bewilligungsbescheid der Bundesagentur für Arbeit und keine Rechtsberatung",
-      "Sonderfälle wie die verkürzte Anwartschaftszeit für überwiegend kurz befristet Beschäftigte (§ 142 Abs. 2 SGB III: 6 Monate in 30 Monaten bei Befristungen ≤ 14 Wochen), fiktive Bemessung (§ 152 SGB III), Teilarbeitslosengeld, Kurzarbeitergeld, Nebeneinkommen (§ 155 SGB III) oder Steuerklassen-Faktorverfahren (IV mit Faktor) werden nicht gesondert abgebildet"
+      "Sonderfälle wie die verkürzte Anwartschaftszeit (§ 142 Abs. 2 SGB III: 6 Monate bei kurz Befristeten ≤ 14 Wochen), fiktive Bemessung (§ 152 SGB III), Nebeneinkommen (§ 155 SGB III), Steuerklassen-Faktorverfahren (IV mit Faktor) oder exakte taggenaue Geburtsdatumsprüfung im Übergangsalter 66 (§ 235 SGB VI) werden nicht gesondert abgebildet",
+      "Jahresübergreifender Bemessungszeitraum: Bei Entgeltmonaten aus dem Vorjahr (z. B. 2026 bei Anspruchsbeginn 2027) gilt für jene Monate anteilig die Vorjahres-BBG (€8.450/Mon. für 2026 bzw. €8.050/Mon. für 2025); die Modellrechnung setzt die volle Jahres-BBG an und weist ab Überschreiten der Vorjahres-BBG gesondert darauf hin"
     ],
     "assumptions": [
-      "Alle Geldbeträge und Steuerformeln laufen 100 % exakt in Euro-Cent / vollen Euro mit BigInt (HALF_UP für Bemessungs-/Leistungsentgelt & Tagessatz, FLOOR/CEIL exakt nach BMF PAP 2026 Anlage 2, null Gleitkommazahlen).",
-      "Die fiktive Lohnsteuer nach § 153 Abs. 1 Nr. 2 SGB III nutzt die amtliche BMF-PAP-2026-Tagestabelle (× 360 / ÷ 360) mit €36-Jahresstufen-Obergrenze ohne Kirchensteuer und stimmt exakt (0 € Abweichung) mit allen 8 geprüften Stützstellen der BMF PAP 2026 Anlage 2 Prüftabelle (S. 21) überein.",
-      "Bei einer 15-Monats-Anspruchsdauer (450 Tage) beträgt ein Viertel rechnerisch 112,5 Tage; gemäß BA-Praxis zugunsten der Versicherten wird die Minderung nach § 148 SGB III auf 112 Tage abgerundet (338 verbleibende Leistungstage)."
+      "Alle Geldbeträge und Steuerformeln laufen 100 % exakt in Euro-Cent / vollen Euro mit BigInt (HALF_UP für Bemessungsentgelt, SV-Pauschale & Tagessatz nach § 338 SGB III; FLOOR/CEIL inkl. UPANTEIL-Abrundung ÷ 360 exakt nach BMF PAP 2026 Anlage 2, null Gleitkommazahlen).",
+      "Ab 01.01.2027 gilt die neue BBG ALV von €8.850,00/Monat (BGBl. 2026 I Nr. 387), während für den Lohnsteuerabzug gemäß BMF-Schreiben vom 04.12.2026 (Übergangsregelung) zunächst der BMF PAP 2026 Anlage 2 (mit BBGRV €101.400 / BBGKVPV €69.750 / MVSPHB €1.900 in I–V) fortgilt.",
+      "Die 2026-Regelperiode (de-sgb3-pap-2026, BBG €8.450/Mon.) bleibt für historische Bewertungen 2026-01-01 bis 2026-12-31 vollständig erhalten."
     ]
   },
   "ruleSets": [
@@ -44,6 +45,12 @@
       "from": "2026-01-01",
       "toExclusive": "2027-01-01",
       "paramsRef": "de2026"
+    },
+    {
+      "id": "de-sgb3-pap-2027",
+      "from": "2027-01-01",
+      "toExclusive": "2028-01-01",
+      "paramsRef": "de2027"
     }
   ],
   "format": {
@@ -160,7 +167,7 @@
       "id": "senior-bbg-24m",
       "kind": "official",
       "values": {
-        "monthlyGrossEur": "8450,00",
+        "monthlyGrossEur": "8850,00",
         "taxClass": "I",
         "hasChild": false,
         "ageYears": "58",
@@ -191,6 +198,9 @@
       "maxInsuredMonths30m": "30",
       "maxInsuredMonths5y": "60",
       "bbgMonthlyCents": "845000",
+      "priorYearBbgMonthlyCents": "805000",
+      "maxVspRvCents": "943020",
+      "maxVspKvPvCents": "714937",
       "w1Stkl5": "14071",
       "w2Stkl5": "34939",
       "up56W1": "1969",
@@ -217,7 +227,80 @@
           "anpCap": "1230",
           "sapPlusEfa": "36",
           "alvRatePermille": "13",
-          "capAlvCents": "300000",
+          "capAlvCents": "190000",
+          "solzFreiEuros": "40700"
+        },
+        "IV": {
+          "code": "4",
+          "anpCap": "1230",
+          "sapPlusEfa": "36",
+          "alvRatePermille": "13",
+          "capAlvCents": "190000",
+          "solzFreiEuros": "20350"
+        },
+        "V": {
+          "code": "5",
+          "anpCap": "1230",
+          "sapPlusEfa": "36",
+          "alvRatePermille": "13",
+          "capAlvCents": "190000",
+          "solzFreiEuros": "20350"
+        },
+        "VI": {
+          "code": "6",
+          "anpCap": "0",
+          "sapPlusEfa": "0",
+          "alvRatePermille": "0",
+          "capAlvCents": "190000",
+          "solzFreiEuros": "20350"
+        }
+      },
+      "separationConfig": {
+        "termination": {
+          "isQuit": "0"
+        },
+        "voluntary_quit": {
+          "isQuit": "1"
+        }
+      }
+    },
+    "de2027": {
+      "maxMonthlyGrossCents": "100000000",
+      "minAgeYears": "15",
+      "maxAgeYears": "67",
+      "maxInsuredMonths30m": "30",
+      "maxInsuredMonths5y": "60",
+      "bbgMonthlyCents": "885000",
+      "priorYearBbgMonthlyCents": "845000",
+      "maxVspRvCents": "943020",
+      "maxVspKvPvCents": "714937",
+      "w1Stkl5": "14071",
+      "w2Stkl5": "34939",
+      "up56W1": "1969",
+      "up56W2": "10448",
+      "taxClassConfig": {
+        "I": {
+          "code": "1",
+          "anpCap": "1230",
+          "sapPlusEfa": "36",
+          "alvRatePermille": "13",
+          "capAlvCents": "190000",
+          "solzFreiEuros": "20350"
+        },
+        "II": {
+          "code": "2",
+          "anpCap": "1230",
+          "sapPlusEfa": "4296",
+          "alvRatePermille": "13",
+          "capAlvCents": "190000",
+          "solzFreiEuros": "20350"
+        },
+        "III": {
+          "code": "3",
+          "anpCap": "1230",
+          "sapPlusEfa": "36",
+          "alvRatePermille": "13",
+          "capAlvCents": "190000",
           "solzFreiEuros": "40700"
         },
         "IV": {
@@ -325,6 +408,20 @@
       "errorField": "insuredMonths30m"
     },
     {
+      "id": "checkedMonthsGap",
+      "op": "round.clamp",
+      "args": [
+        "$n.months30mMinus5y"
+      ],
+      "hardMin": {
+        "int": "-30"
+      },
+      "hardMax": {
+        "int": "60"
+      },
+      "errorField": "insuredMonths5y"
+    },
+    {
       "id": "bbgMonthlyCents",
       "op": "math.add",
       "args": [
@@ -332,6 +429,24 @@
         {
           "int": "0"
         }
+      ]
+    },
+    {
+      "id": "priorYearBbgMonthlyCents",
+      "op": "math.add",
+      "args": [
+        "$p.priorYearBbgMonthlyCents",
+        {
+          "int": "0"
+        }
+      ]
+    },
+    {
+      "id": "crossYearBbgNotice",
+      "op": "logic.gt",
+      "args": [
+        "$n.checkedMonthlyGross",
+        "$p.priorYearBbgMonthlyCents"
       ]
     },
     {
@@ -568,7 +683,7 @@
       ]
     },
     {
-      "id": "vspRvCents",
+      "id": "vspRvRawCents",
       "op": "math.mulDivRound",
       "args": [
         "$n.zre4BracketCents",
@@ -580,6 +695,14 @@
         }
       ],
       "rounding": "FLOOR"
+    },
+    {
+      "id": "vspRvCents",
+      "op": "math.min",
+      "args": [
+        "$n.vspRvRawCents",
+        "$p.maxVspRvCents"
+      ]
     },
     {
       "id": "vspAlvCents",
@@ -594,89 +717,57 @@
       "rounding": "FLOOR"
     },
     {
-      "id": "zre4vpkCents",
-      "op": "math.min",
+      "id": "vspKvPvRawCents",
+      "op": "math.mulDivRound",
       "args": [
         "$n.zre4BracketCents",
         {
-          "int": "6975000"
+          "int": "1025"
+        },
+        {
+          "int": "10000"
         }
-      ]
+      ],
+      "rounding": "FLOOR"
     },
     {
       "id": "vspKvPvCents",
-      "op": "math.mulDivRound",
+      "op": "math.min",
       "args": [
-        "$n.zre4vpkCents",
-        {
-          "int": "1025"
-        },
-        {
-          "int": "10000"
-        }
-      ],
-      "rounding": "FLOOR"
+        "$n.vspKvPvRawCents",
+        "$p.maxVspKvPvCents"
+      ]
     },
     {
-      "id": "vspKvPvUncappedCents",
-      "op": "math.mulDivRound",
-      "args": [
-        "$n.zre4BracketCents",
-        {
-          "int": "1025"
-        },
-        {
-          "int": "10000"
-        }
-      ],
-      "rounding": "FLOOR"
-    },
-    {
-      "id": "vspRvPlusAlv",
+      "id": "vspKvPvPlusAlv",
       "op": "math.add",
       "args": [
-        "$n.vspRvCents",
+        "$n.vspKvPvRawCents",
         "$n.vspAlvCents"
       ]
     },
     {
-      "id": "vspRvPlusCap",
-      "op": "math.add",
+      "id": "vspRestCapped",
+      "op": "math.min",
       "args": [
-        "$n.vspRvCents",
+        "$n.vspKvPvPlusAlv",
         "$n.capAlvCents"
       ]
     },
     {
-      "id": "vspRvKvPv",
-      "op": "math.add",
+      "id": "vspRestMax",
+      "op": "math.max",
       "args": [
-        "$n.vspRvCents",
-        "$n.vspKvPvCents"
-      ]
-    },
-    {
-      "id": "vspRvKvPvAlv",
-      "op": "math.add",
-      "args": [
-        "$n.vspRvPlusAlv",
-        "$n.vspKvPvUncappedCents"
-      ]
-    },
-    {
-      "id": "vspCapped",
-      "op": "math.min",
-      "args": [
-        "$n.vspRvKvPvAlv",
-        "$n.vspRvPlusCap"
+        "$n.vspKvPvCents",
+        "$n.vspRestCapped"
       ]
     },
     {
       "id": "vspTotalCents",
-      "op": "math.max",
+      "op": "math.add",
       "args": [
-        "$n.vspRvKvPv",
-        "$n.vspCapped"
+        "$n.vspRvCents",
+        "$n.vspRestMax"
       ]
     },
     {
@@ -1436,7 +1527,7 @@
           "int": "360"
         }
       ],
-      "rounding": "HALF_UP"
+      "rounding": "FLOOR"
     },
     {
       "id": "solzDailyCents",
@@ -1447,7 +1538,7 @@
           "int": "360"
         }
       ],
-      "rounding": "HALF_UP"
+      "rounding": "FLOOR"
     },
     {
       "id": "bemMinusSvLstDaily",
@@ -1486,11 +1577,39 @@
       ]
     },
     {
-      "id": "eligible",
+      "id": "belowRetirementAge",
+      "op": "logic.lt",
+      "args": [
+        "$n.checkedAge",
+        {
+          "int": "67"
+        }
+      ]
+    },
+    {
+      "id": "isAtOrPastRetirementAge",
+      "op": "logic.gte",
+      "args": [
+        "$n.checkedAge",
+        {
+          "int": "67"
+        }
+      ]
+    },
+    {
+      "id": "eligibleWageAndMonths",
       "op": "logic.and",
       "args": [
         "$n.hasMinInsuredMonths30m",
         "$n.hasPositiveWage"
+      ]
+    },
+    {
+      "id": "eligible",
+      "op": "logic.and",
+      "args": [
+        "$n.eligibleWageAndMonths",
+        "$n.belowRetirementAge"
       ]
     },
     {
@@ -2056,9 +2175,29 @@
       "type": "integer"
     },
     {
+      "id": "monthsGapDelta",
+      "ref": "$n.checkedMonthsGap",
+      "type": "integer"
+    },
+    {
       "id": "bbgMonthlyCents",
       "ref": "$n.bbgMonthlyCents",
       "type": "money"
+    },
+    {
+      "id": "priorYearBbgMonthlyCents",
+      "ref": "$n.priorYearBbgMonthlyCents",
+      "type": "money"
+    },
+    {
+      "id": "crossYearBbgNotice",
+      "ref": "$n.crossYearBbgNotice",
+      "type": "boolean"
+    },
+    {
+      "id": "isAtOrPastRetirementAge",
+      "ref": "$n.isAtOrPastRetirementAge",
+      "type": "boolean"
     },
     {
       "id": "bbgCapped",
@@ -2309,7 +2448,11 @@
       "DE-ALG1-16-DUR-36M-AGE55-18M",
       "DE-ALG1-17-DUR-48M-AGE58-24M-SPERRZEIT-180D",
       "DE-ALG1-18-SPERRZEIT-12M-90D-QUARTER-RULE",
-      "DE-ALG1-19-INELIGIBLE-5Y-24M-BUT-30M-8M"
+      "DE-ALG1-19-INELIGIBLE-5Y-24M-BUT-30M-8M",
+      "DE-ALG1-20-2027-BBG-CAP-EXACT-8850",
+      "DE-ALG1-21-2027-OVER-BBG-12000-SOLZ",
+      "DE-ALG1-22-AGE67-RETIREMENT-CUTOFF",
+      "DE-ALG1-23-CASE4-UPANTEIL-FLOOR-1825"
     ]
   },
   "acceptance": {

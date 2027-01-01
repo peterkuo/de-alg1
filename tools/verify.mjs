@@ -106,15 +106,47 @@ test('Germany ALG I 2026 statutory calculation accuracy (SGB III §§ 142–159 
   assert.ok(sk.I.effectiveMonthlyAlg1Cents > sk.V.effectiveMonthlyAlg1Cents);
   assert.ok(sk.V.effectiveMonthlyAlg1Cents > sk.VI.effectiveMonthlyAlg1Cents);
 
-  // 4. 2026 BBG cap (€8,450/mo) + SolZ above €20,350
-  const atBbg = computeDeAlg1({ monthlyGrossEur: '8450,00', taxClass: 'I', hasChild: false, ageYears: '58', insuredMonths30m: '30', insuredMonths5y: '48' });
-  const overBbg = computeDeAlg1({ monthlyGrossEur: '12000,00', taxClass: 'I', hasChild: false, ageYears: '58', insuredMonths30m: '30', insuredMonths5y: '48' });
-  assert.equal(atBbg.bbgCapped, false);
-  assert.equal(overBbg.bbgCapped, true);
-  assert.equal(atBbg.effectiveMonthlyAlg1Cents, overBbg.effectiveMonthlyAlg1Cents);
-  assert.equal(atBbg.effectiveMonthlyAlg1Cents, 281010);
-  assert.ok(atBbg.annualSolzCents > 0);
-  assert.equal(atBbg.baseDurationMonths, 24);
+  // 4. 2027 BBG cap (€8,850/mo, BGBl. 2026 I Nr. 387) + 2026 historical BBG cap (€8,450/mo) + SolZ above €20,350
+  const atBbg27 = computeDeAlg1({ monthlyGrossEur: '8850,00', taxClass: 'I', hasChild: false, ageYears: '58', insuredMonths30m: '30', insuredMonths5y: '48', evaluationDate: '2027-07-01' });
+  const overBbg27 = computeDeAlg1({ monthlyGrossEur: '12000,00', taxClass: 'I', hasChild: false, ageYears: '58', insuredMonths30m: '30', insuredMonths5y: '48', evaluationDate: '2027-07-01' });
+  assert.equal(atBbg27.bbgMonthlyCents, 885000);
+  assert.equal(atBbg27.bbgCapped, false);
+  assert.equal(atBbg27.crossYearBbgNotice, true);
+  assert.equal(overBbg27.bbgCapped, true);
+  assert.equal(atBbg27.effectiveMonthlyAlg1Cents, overBbg27.effectiveMonthlyAlg1Cents);
+  assert.equal(atBbg27.effectiveMonthlyAlg1Cents, 289200);
+  assert.equal(atBbg27.effectiveTotalAlg1Cents, 6940800);
+  assert.ok(atBbg27.annualSolzCents > 0);
+  assert.equal(atBbg27.baseDurationMonths, 24);
+
+  // Historical 2026 ruleset preserved (€8,450/mo BBG)
+  const atBbg26 = computeDeAlg1({ monthlyGrossEur: '8450,00', taxClass: 'I', hasChild: false, ageYears: '58', insuredMonths30m: '30', insuredMonths5y: '48', evaluationDate: '2026-07-01' });
+  const overBbg26 = computeDeAlg1({ monthlyGrossEur: '12000,00', taxClass: 'I', hasChild: false, ageYears: '58', insuredMonths30m: '30', insuredMonths5y: '48', evaluationDate: '2026-07-01' });
+  assert.equal(atBbg26.bbgMonthlyCents, 845000);
+  assert.equal(atBbg26.bbgCapped, false);
+  assert.equal(atBbg26.crossYearBbgNotice, true);
+  assert.equal(overBbg26.bbgCapped, true);
+  assert.equal(atBbg26.effectiveMonthlyAlg1Cents, overBbg26.effectiveMonthlyAlg1Cents);
+  assert.equal(atBbg26.effectiveMonthlyAlg1Cents, 281010);
+  assert.equal(atBbg26.effectiveTotalAlg1Cents, 6744240);
+
+  // 4b. UPANTEIL FLOOR daily tax truncation (LAW-SPEC Case 2: €1,825/mo -> LSt/yr €662 -> €1.83/d, not €1.84/d)
+  const upanteilCase = computeDeAlg1({ monthlyGrossEur: '1825,00', taxClass: 'I', hasChild: false, ageYears: 49, insuredMonths30m: 30, insuredMonths5y: 30, separationType: 'voluntary_quit' });
+  assert.equal(upanteilCase.ok, true);
+  assert.equal(upanteilCase.annualLohnsteuerEuros, 662);
+  assert.equal(upanteilCase.lstDailyCents, 183);
+  assert.equal(upanteilCase.dailyLeistungsentgeltCents, 4617);
+  assert.equal(upanteilCase.effectiveMonthlyAlg1Cents, 83100);
+  assert.equal(upanteilCase.effectiveTotalAlg1Cents, 747900);
+
+  // 4c. Retirement age cutoff (§ 136 Abs. 2 SGB III, §§ 35, 235 SGB VI): age 67 -> ineligible €0.00 / 0 days
+  const retired67 = computeDeAlg1({ monthlyGrossEur: '912,50', taxClass: 'I', hasChild: false, ageYears: 67, insuredMonths30m: 30, insuredMonths5y: 48 });
+  assert.equal(retired67.ok, true);
+  assert.equal(retired67.isAtOrPastRetirementAge, true);
+  assert.equal(retired67.eligible, false);
+  assert.equal(retired67.baseDurationMonths, 0);
+  assert.equal(retired67.effectiveMonthlyAlg1Cents, 0);
+  assert.equal(retired67.effectiveTotalAlg1Cents, 0);
 
   // 5. Duration table boundaries (§ 147 Abs. 2 SGB III)
   const durCases = [
@@ -152,7 +184,7 @@ test('Germany ALG I 2026 statutory calculation accuracy (SGB III §§ 142–159 
   assert.equal(zero.effectiveTotalAlg1Cents, 0);
   assert.equal(zero.grossReplacementBps, 0);
 
-  // 8. P1-01: Rahmenfrist 30m eligibility vs 5y duration (5y=24m, 30m=8m -> Ineligible €0.00; 30m > 5y -> rejected)
+  // 8. P1-01 & MAINT-0101: Rahmenfrist 30m eligibility vs 5y duration + contradictory gap (> 30m older) rejected
   const inelig30m = computeDeAlg1({ monthlyGrossEur: '4000,00', insuredMonths30m: 8, insuredMonths5y: 24 });
   assert.equal(inelig30m.ok, true);
   assert.equal(inelig30m.eligible, false);
@@ -162,6 +194,12 @@ test('Germany ALG I 2026 statutory calculation accuracy (SGB III §§ 142–159 
   const badOrder = computeDeAlg1({ monthlyGrossEur: '4000,00', insuredMonths30m: 25, insuredMonths5y: 24 });
   assert.equal(badOrder.ok, false);
   assert.equal(badOrder.actionsAllowed, false);
+  const badGap = computeDeAlg1({ monthlyGrossEur: '4000,00', ageYears: 58, insuredMonths30m: 12, insuredMonths5y: 60 });
+  assert.equal(badGap.ok, false);
+  assert.equal(badGap.actionsAllowed, false);
+  const maxGapOk = computeDeAlg1({ monthlyGrossEur: '4000,00', ageYears: 58, insuredMonths30m: 12, insuredMonths5y: 42 });
+  assert.equal(maxGapOk.ok, true);
+  assert.equal(maxGapOk.baseDurationMonths, 18);
 });
 
 test('BMF PAP 2026 Anlage 2 p.21 official Prüftabelle exact 8/8 match (0 € error)', () => {
@@ -262,9 +300,10 @@ test('Strict parsers, EUR formatters, LAW_META review check, and scenario hash r
 
   assert.equal(LAW_META.region, 'DE');
   assert.equal(LAW_META.jurisdiction, 'DE-National');
+  assert.equal(LAW_META.taxYear, 2027);
   assert.equal(LAW_META.timeZone, 'Europe/Berlin');
-  assert.equal(isLawReviewDue(new Date('2026-12-30T12:00:00Z')), false);
-  assert.equal(isLawReviewDue(new Date('2027-01-02T12:00:00Z')), true);
+  assert.equal(isLawReviewDue(new Date('2027-12-30T12:00:00Z')), false);
+  assert.equal(isLawReviewDue(new Date('2028-01-02T12:00:00Z')), true);
 
   const hash = encodeScenarioHash({ monthlyGrossCents: 500000, taxClass: 'III', hasChild: true, ageYears: 42, insuredMonths30m: 30, insuredMonths5y: 36, separationType: 'voluntary_quit' });
   const parsed = parseScenarioHash(hash);

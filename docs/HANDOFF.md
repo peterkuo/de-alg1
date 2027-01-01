@@ -1,19 +1,22 @@
-# Handoff — `de-alg1` (Arbeitslosengeld I Rechner 2026)
+# Handoff — `de-alg1` (Arbeitslosengeld I Rechner 2027)
 
-- **Version**: `v001 · Beta`
+- **Version**: `v004 · Beta` (upgraded from `v003`; MAINT-0101 Inbox #665 local remediation)
 - **Category / Region**: `(A)`-class `DE` (`DE-National`, `Europe/Berlin`, `EUR`, bilingual `de` / `en`, 18-language `tools/directory-names.json`)
 - **Test Profile (R219)**: [tools/test-profile.json](../tools/test-profile.json) (`status: "confirmed"`, `checkedVersion: "v001"`)
-- **Statutory Basis (2026)**:
-  - `Sozialversicherungsrechengrößen-Verordnung 2026` (BMAS): nationwide unified BBG Arbeitslosen-/Rentenversicherung `€8,450/mo` (`€101,400/yr`), BBG KV/PV `€69,750/yr`, avg GKV Zusatzbeitrag `2.9%`.
-  - `BMF PAP 2026` & `§ 32a EStG 2026`: Grundfreibetrag `€12,348` (Splitting `€24,696`), zones `€17,799 / €69,878 / €277,825`, SolZ Freigrenze `€20,350` (StKl III `€40,700`), ANP `€1,230`, SAP `€36`, EFA (StKl II) `€4,260`, VSP 2026 (RV 9.3%, KV 8.45%, PV 1.8%, ALV 1.3%), Steuerklassen I–VI (`MST5-6` with `W1=14,071`, `W2=34,939`), daily table `×360/÷360`, excluding Kirchensteuer (`§ 153 SGB III`).
-  - `SGB III §§ 142, 147, 148, 149, 151, 153, 154, 159`: 12-month Anwartschaftszeit, 6–24 month Anspruchsdauer by age (`<50/50/55/58`) & insured months (`12–48`), 60% / 67% Leistungssatz, 30-day monthly payout, 12-week (84d) Sperrzeit + `max(84d, floor(baseDays/4))` entitlement reduction.
-- **Verification**:
-  - `upgrade-fleet.mjs --apps de-alg1 --rebuild-offline --verify --smoke`
-  - `test-profile.mjs . --require-confirmed`
-  - `stability-lint.mjs . --strict`
-  - `stability-smoke.mjs .`
-  - `node --test tools/verify.mjs`
-- **Publish Status**: Pending Review 2.1 & GH Publisher.
+- **Active Statutory Basis (2027, with 2026 Historical RuleSet Retained)**:
+  - `Sozialversicherungs-Rechengrößenverordnung 2027` (BGBl. 2026 I Nr. 387, 18.12.2026, BMAS): nationwide unified BBG Arbeitslosen-/Rentenversicherung `€8,850.00/mo` (`€106,200.00/yr`; historical `de-sgb3-pap-2026`: `€8,450.00/mo` = `€101,400.00/yr`), BBG KV/PV `€6,375.00/mo` (`€76,500.00/yr`), Bezugsgröße `€49,560.00/yr`, avg GKV Zusatzbeitrag `2.9%` (unchanged, BMG).
+  - `BMF-Schreiben vom 04.12.2026` (GZ IV C 5 - S 2361/00025/017/034) & `BMF PAP 2026 Anlage 2` (12.11.2025, `§ 32a` & `§ 39b EStG`): official transitional decree continuing PAP 2026 from `2027-01-01` pending enactment of the *Einkommensteuerreformgesetz 2027* (`BBGRV_PAP = €101,400`, `BBGKVPV_PAP = €69,750`, Grundfreibetrag `€12,348`, ANP `€1,230`, SAP `€36`, EFA StKl II `€4,260`, `MVSPHB` combined ALV/KV/PV cap **`€1,900` across all classes I–V including StKl III**, SolZ Freigrenze `€20,350` / StKl III `€40,700`, `UPANTEIL` daily truncation `FLOOR(÷ 360)`).
+  - `SGB III §§ 136, 142, 143, 147, 148, 149, 151, 153, 154, 159` & `SGB VI §§ 35, 235`:
+    - Retirement age cutoff (`§ 136 Abs. 2 SGB III`): age `67` yields `eligible = false` (`0 days / €0.00`); age `66` displays cohort transition notice (`1959–1963: 66y 2m–10m`).
+    - Contribution window consistency (`§§ 142, 143, 147 SGB III`): enforces both `insuredMonths30m <= insuredMonths5y` and `insuredMonths5y <= insuredMonths30m + 30` (rejects contradictory histories such as `12/60`).
+    - Cross-year Bemessungszeitraum BBG disclosure (`crossYearBbgNotice`): explicitly flags when `monthlyGrossEur` exceeds prior-year BBG (`€8,450` in 2027; `€8,050` in 2026).
+- **LAW-SPEC Status**: `docs/LAW-SPEC.md` upgraded from `DRAFT` → **`R0-VERIFIED`** (`2027-01-01`).
+- **Local Verification (2027-01-01, v004)**:
+  - `check-law-spec.mjs C:\projects\webApp\de-alg1 --require-r0-verified` — PASS (`R0-VERIFIED`, 29 source URLs, 5 spot checks, 8 log rows)
+  - `node --test tools/verify.mjs` — PASS (25/25)
+  - `verify-calc-app.mjs de-alg1` — PASS (23/23 oracles, 11/11 R230 probes)
+  - `stability-lint.mjs C:\projects\webApp\de-alg1 --strict` — PASS (0 error, 0 warn)
+  - `stability-smoke.mjs C:\projects\webApp\de-alg1` — verified locally
+- **Publish / Acceptance Status**: Local commit only (NO `git push`, NO publish). Ready for Codex ThinkTank-2 / Maintenance Control / Independent Verification Center re-verification.
 
-- **Codex 獨立複審 (R3, 2026-12-30)**: PASS (0 P0 / 0 P1 / 0 P2, **96/100**), session 01a2c5f1-a1d5-7f61-a187-84778a11b173 — 已驗證 2026 統一 BBG €8,450/月、BMF PAP 2026 Anlage 2 官方驗算表 234/234（稅級 I–VI 零歐元誤差）、SGB III §§142/143/147 雙期間資格與給付、Sperrzeit 扣減、逐字鍵入與非法 Hash R266 全面撤回。待 GH 發布員單線建倉上架。
-
+- **Historical Reference — Codex 獨立複審 (R3, 2026-12-30, v001)**: PASS (0 P0 / 0 P1 / 0 P2, **96/100**), session 01a2c5f1-a1d5-7f61-a187-84778a11b173.

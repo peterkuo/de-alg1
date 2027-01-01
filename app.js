@@ -65,7 +65,7 @@ if (typeof document !== 'undefined') {
     separationType: { type: 'enum', options: [...SEPARATION_TYPES], default: DEFAULT_STATE.separationType }
   }, {
     normalizeState: normalizeStateRuntime,
-    crossCheck: st => st.insuredMonths30m <= st.insuredMonths5y
+    crossCheck: st => st.insuredMonths30m <= st.insuredMonths5y && (st.insuredMonths5y - st.insuredMonths30m) <= 30
   });
 
   const PRESET_BTN_MAP = [
@@ -129,7 +129,7 @@ if (typeof document !== 'undefined') {
         stepDownId: 'months30mDown',
         stepUpId: 'months30mUp',
         stepDelta: 1,
-        stepMin: 0,
+        stepMin: st => Math.max(0, st.insuredMonths5y - 30),
         stepMax: st => Math.min(MAX_INSURED_MONTHS_30M, st.insuredMonths5y)
       },
       {
@@ -142,7 +142,7 @@ if (typeof document !== 'undefined') {
         stepUpId: 'monthsUp',
         stepDelta: 1,
         stepMin: st => st.insuredMonths30m,
-        stepMax: MAX_INSURED_MONTHS
+        stepMax: st => Math.min(MAX_INSURED_MONTHS, st.insuredMonths30m + 30)
       }
     ],
     segmented: [
@@ -207,6 +207,8 @@ if (typeof document !== 'undefined') {
           errMsg = t.invalidMonths30mFmt.replaceAll('{min}', minAttr).replaceAll('{max}', maxAttr);
         } else if (res.errorKind === 'monthsOrder') {
           errMsg = t.invalidMonthsOrder;
+        } else if (res.errorKind === 'monthsGap') {
+          errMsg = t.invalidMonthsGap;
         } else if (res.errorKind === 'months') {
           errMsg = t.invalidMonthsFmt.replaceAll('{min}', minAttr).replaceAll('{max}', maxAttr);
         }
@@ -299,12 +301,14 @@ if (typeof document !== 'undefined') {
           .replaceAll('{loss}', lossCfStr);
       } else {
         pill.dataset.status = 'warn';
-        pill.textContent = t.statusIneligible;
+        pill.textContent = res.isAtOrPastRetirementAge ? t.statusRetired : t.statusIneligible;
         heroOut.classList.add('muted-hero');
         heroOut.textContent = t.heroIneligibleFmt.replaceAll('{zero}', zeroStr);
-        el('heroSubOut').textContent = !res.hasMinInsuredMonths
-          ? t.subMetricIneligibleMonthsFmt.replaceAll('{missing}', String(res.missingInsuredMonths))
-          : t.subMetricIneligibleZeroFmt;
+        el('heroSubOut').textContent = res.isAtOrPastRetirementAge
+          ? t.subMetricIneligibleRetired
+          : (!res.hasMinInsuredMonths
+              ? t.subMetricIneligibleMonthsFmt.replaceAll('{missing}', String(res.missingInsuredMonths))
+              : t.subMetricIneligibleZeroFmt);
       }
 
       // 3-bar apples-to-apples total comparison on the exact same EUR scale:
@@ -368,10 +372,12 @@ if (typeof document !== 'undefined') {
               .replaceAll('{ins}', String(state.insuredMonths5y))
               .replaceAll('{bbgState}', res.bbgCapped ? t.bbgStateCapped : t.bbgStateWithin);
       } else {
-        el('durationOut').textContent = t.kpiDurationIneligTitle;
-        el('durationSub').textContent = !res.hasMinInsuredMonths
-          ? t.kpiDurationMissSubFmt.replaceAll('{missing}', String(res.missingInsuredMonths))
-          : t.subMetricIneligibleZeroFmt;
+        el('durationOut').textContent = res.isAtOrPastRetirementAge ? t.kpiDurationRetiredTitle : t.kpiDurationIneligTitle;
+        el('durationSub').textContent = res.isAtOrPastRetirementAge
+          ? t.kpiDurationRetiredSub
+          : (!res.hasMinInsuredMonths
+              ? t.kpiDurationMissSubFmt.replaceAll('{missing}', String(res.missingInsuredMonths))
+              : t.subMetricIneligibleZeroFmt);
       }
 
       if (!res.eligible) {
@@ -396,14 +402,29 @@ if (typeof document !== 'undefined') {
       }
 
       // Contextual insight banner
+      const extraNotes = [];
+      if (res.eligible && res.crossYearBbgNotice) {
+        extraNotes.push(
+          t.insightCrossYearBbgNote
+            .replaceAll('{prevBbg}', fmtEurCents(res.priorYearBbgMonthlyCents, lang))
+            .replaceAll('{curBbg}', fmtEurCents(res.bbgMonthlyCents, lang))
+        );
+      }
+      if (res.eligible && state.ageYears === 66) {
+        extraNotes.push(t.insightAge66Note);
+      }
+      const noteSuffix = extraNotes.length > 0 ? ' ' + extraNotes.join(' ') : '';
+
       if (!res.eligible) {
         banner.dataset.tone = 'info';
-        banner.textContent = !res.hasMinInsuredMonths30m
-          ? t.insightIneligMonthsFmt
-              .replaceAll('{ins30}', String(state.insuredMonths30m))
-              .replaceAll('{ins}', String(state.insuredMonths5y))
-              .replaceAll('{baseMonthly}', fmtEurCents(res.monthlyAlg1BaseCents, lang))
-          : t.insightIneligZeroFmt;
+        banner.textContent = res.isAtOrPastRetirementAge
+          ? t.insightIneligRetired
+          : (!res.hasMinInsuredMonths30m
+              ? t.insightIneligMonthsFmt
+                  .replaceAll('{ins30}', String(state.insuredMonths30m))
+                  .replaceAll('{ins}', String(state.insuredMonths5y))
+                  .replaceAll('{baseMonthly}', fmtEurCents(res.monthlyAlg1BaseCents, lang))
+              : t.insightIneligZeroFmt);
       } else if (res.isVoluntaryQuit) {
         banner.dataset.tone = 'warn';
         banner.textContent = t.insightSperrFmt
@@ -411,14 +432,15 @@ if (typeof document !== 'undefined') {
           .replaceAll('{baseDays}', String(res.baseDurationDays))
           .replaceAll('{loss}', lossCfStr)
           .replaceAll('{totalWith}', totalWithStr)
-          .replaceAll('{totalNo}', totalNoStr);
+          .replaceAll('{totalNo}', totalNoStr) + noteSuffix;
       } else if (res.bbgCapped) {
         banner.dataset.tone = 'info';
         banner.textContent = t.insightBbgFmt
+          .replaceAll('{bbg}', fmtEurCents(res.bbgMonthlyCents, lang))
           .replaceAll('{sk}', state.taxClass)
           .replaceAll('{rate}', String(res.leistungssatzPct))
           .replaceAll('{monthly}', monthlyStr)
-          .replaceAll('{total}', totalStr);
+          .replaceAll('{total}', totalStr) + noteSuffix;
       } else {
         banner.dataset.tone = 'ok';
         banner.textContent = t.insightOkFmt
@@ -428,7 +450,7 @@ if (typeof document !== 'undefined') {
           .replaceAll('{daily}', dailyStr)
           .replaceAll('{monthly}', monthlyStr)
           .replaceAll('{months}', String(res.baseDurationMonths))
-          .replaceAll('{total}', totalStr);
+          .replaceAll('{total}', totalStr) + noteSuffix;
       }
 
       return res;
@@ -482,8 +504,11 @@ if (typeof document !== 'undefined') {
     buildCsvRows({ evalResult: res, state, t }) {
       return [
         [{ kind: 'text', value: t.csvColItem }, { kind: 'text', value: t.csvColValue }, { kind: 'text', value: t.csvColUnit }],
+        [{ kind: 'text', value: 'Active RuleSet' }, { kind: 'text', value: res.snapshot ? res.snapshot.ruleSetId : 'de-sgb3-pap-2027' }, { kind: 'text', value: 'id' }],
         [{ kind: 'text', value: 'Monthly Gross Salary' }, { kind: 'validated-number', minor: BigInt(state.monthlyGrossCents), digits: 2 }, { kind: 'text', value: 'EUR/mo' }],
-        [{ kind: 'text', value: '2026 BBG Cap Applied' }, { kind: 'text', value: res.bbgCapped ? 'true' : 'false' }, { kind: 'text', value: 'boolean' }],
+        [{ kind: 'text', value: 'BBG Cap Applied' }, { kind: 'text', value: res.bbgCapped ? 'true' : 'false' }, { kind: 'text', value: 'boolean' }],
+        [{ kind: 'text', value: 'Cross-Year BBG Notice' }, { kind: 'text', value: res.crossYearBbgNotice ? 'true' : 'false' }, { kind: 'text', value: 'boolean' }],
+        [{ kind: 'text', value: 'Retirement Age Cutoff (§ 136 Abs. 2)' }, { kind: 'text', value: res.isAtOrPastRetirementAge ? 'true' : 'false' }, { kind: 'text', value: 'boolean' }],
         [{ kind: 'text', value: 'Tax Class (Lohnsteuerklasse)' }, { kind: 'text', value: state.taxClass }, { kind: 'text', value: 'class' }],
         [{ kind: 'text', value: 'Eligible Child (§ 149 SGB III)' }, { kind: 'text', value: state.hasChild ? 'true (67%)' : 'false (60%)' }, { kind: 'text', value: 'rate' }],
         [{ kind: 'text', value: 'Age at Claim Start' }, { kind: 'validated-number', minor: BigInt(state.ageYears), digits: 0 }, { kind: 'text', value: 'years' }],

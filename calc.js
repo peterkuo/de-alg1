@@ -17,7 +17,8 @@ if (!CK || !DESCRIPTOR) {
 }
 
 const kitEngine = CK.createCalculatorEngine(DESCRIPTOR);
-const DE_PARAMS = DESCRIPTOR.params.de2026;
+const DE_PARAMS = DESCRIPTOR.params.de2027;
+const BBG_MONTHLY_CENTS_2026 = Number(DESCRIPTOR.params.de2026.bbgMonthlyCents);
 
 const LAW_META = Object.freeze({
   region: 'DE',
@@ -75,7 +76,7 @@ const SCENARIO_PRESETS = Object.freeze({
     separationType: 'termination'
   }),
   seniorBbg: Object.freeze({
-    monthlyGrossCents: 845000,
+    monthlyGrossCents: 885000,
     taxClass: 'I',
     hasChild: false,
     ageYears: 58,
@@ -345,7 +346,10 @@ function projectSnapshotToResult(cleanState, snapshot, dateCtx) {
     snapshot,
     dateCtx,
     bbgMonthlyCents: intOut('bbgMonthlyCents'),
+    priorYearBbgMonthlyCents: intOut('priorYearBbgMonthlyCents'),
     bbgCapped: Boolean(out.bbgCapped),
+    crossYearBbgNotice: Boolean(out.crossYearBbgNotice),
+    isAtOrPastRetirementAge: Boolean(out.isAtOrPastRetirementAge),
     cappedMonthlyGrossCents: intOut('cappedMonthlyGrossCents'),
     dailyBemessungsentgeltCents: intOut('dailyBemessungsentgeltCents'),
     svPauschaleDailyCents: intOut('svPauschaleDailyCents'),
@@ -442,7 +446,9 @@ function evaluateRuntimeWithDrafts(state = DEFAULT_STATE, drafts = {}, options =
     }
   }
 
-  // Strict cross-field guard: insuredMonths30m <= insuredMonths5y (NO silent clamping!)
+  // Strict cross-field guards:
+  // 1) insuredMonths30m <= insuredMonths5y (NO silent clamping!)
+  // 2) insuredMonths5y - insuredMonths30m <= 30 (older 30 months of 5-year frame cannot exceed 30 insured months)
   if (cleanRuntime.insuredMonths30m > cleanRuntime.insuredMonths5y) {
     return {
       ok: false,
@@ -451,6 +457,19 @@ function evaluateRuntimeWithDrafts(state = DEFAULT_STATE, drafts = {}, options =
       errorDomId: 'months30mInput',
       errorKind: 'monthsOrder',
       reason: 'insuredMonths30m-exceeds-5y',
+      actionsAllowed: false,
+      snapshot: null,
+      dateCtx
+    };
+  }
+  if (cleanRuntime.insuredMonths5y - cleanRuntime.insuredMonths30m > 30) {
+    return {
+      ok: false,
+      status: 'outOfRange',
+      errorField: 'insuredMonths5y',
+      errorDomId: 'monthsInput',
+      errorKind: 'monthsGap',
+      reason: 'insuredMonths5y-exceeds-30m-plus-30',
       actionsAllowed: false,
       snapshot: null,
       dateCtx
@@ -598,6 +617,16 @@ function computeDeAlg1(input = {}, options = {}) {
       snapshot: null
     };
   }
+  if (m5yRes.value - m30mRes.value > 30) {
+    return {
+      ok: false,
+      status: 'outOfRange',
+      errorField: 'insuredMonths5y',
+      reason: 'insuredMonths5y-exceeds-30m-plus-30',
+      actionsAllowed: false,
+      snapshot: null
+    };
+  }
 
   const runtimePatch = {
     monthlyGrossCents,
@@ -623,6 +652,7 @@ return Object.freeze({
   SEPARATION_TYPES,
   MAX_MONTHLY_GROSS_CENTS,
   BBG_MONTHLY_CENTS,
+  BBG_MONTHLY_CENTS_2026,
   MIN_AGE_YEARS,
   MAX_AGE_YEARS,
   MAX_INSURED_MONTHS_30M,
